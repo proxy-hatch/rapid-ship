@@ -86,14 +86,14 @@ FORMS = (
     ("./devctl", "as", "worker", "gh", "issue", "create"),
 )
 # Examples of the options that make an allowed git command write a named file, run a named
-# program or throw away local changes or commits, by subcommand: what one pass over the options
-# of each git subcommand in FORMS found. An option that the table lacks is unchecked. _overwrites
+# program or throw away local changes or commits, by subcommand: what a read of the options of
+# each git subcommand in FORMS found. An option that the table lacks is unchecked. _overwrites
 # also reads a long option as named when a named one starts with it, as git reads --discard for
 # --discard-changes, and a refspec that starts with + in git fetch, which forces the update of a
 # local branch.
 OVERWRITING_OPTIONS = {
     "diff": frozenset({"--output"}),
-    "fetch": frozenset({"--force", "--upload-pack", "-f"}),
+    "fetch": frozenset({"--force", "--refmap", "--stdin", "--upload-pack", "-f"}),
     "grep": frozenset({"-O", "--open-files-in-pager"}),
     "log": frozenset({"--output"}),
     "rev-list": frozenset({"--output"}),
@@ -185,9 +185,10 @@ def _redirects(command: str) -> bool:
 def _named(option: str | None, named: frozenset[str]) -> bool:
     """Whether an option is a named one, or a long option that a named one starts with.
 
-    git reads an unambiguous prefix of a long option as that option and rejects an ambiguous
-    one, which this check stops all the same. read_arguments gives a dash inside a cluster of
-    short options as the option --, which is no prefix.
+    git switch, grep and fetch read an unambiguous prefix of a long option as that option and
+    reject an ambiguous one; git diff, log, rev-list and show reject a prefix of --output. This
+    check stops each prefix of a named option, whether or not git reads it. read_arguments gives
+    a dash inside a cluster of short options as the option --, which is no prefix.
     """
     if option is None:
         return False
@@ -302,6 +303,12 @@ def test_the_skills_hold_only_the_fences_the_tests_read() -> None:
         ("git fetch origin --upload-pack=sh", "which overwrites, discards or runs a program"),
         ("git fetch origin --force main:main", "which overwrites, discards or runs a program"),
         ("git fetch origin -f main:main", "which overwrites, discards or runs a program"),
+        (
+            "git fetch origin side --refmap=+refs/heads/*:refs/heads/*",
+            "which overwrites, discards or runs a program",
+        ),
+        ("git fetch origin --stdin", "which overwrites, discards or runs a program"),
+        ("git fetch origin --stdin < refspecs.txt", "which overwrites, discards or runs a program"),
     ],
 )
 def test_the_command_check_stops_an_unsafe_command(
