@@ -57,6 +57,11 @@ kind = "managed"
 sha256 = "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503"
 
 [[file]]
+path = ".agents/skills/rs-garden/SKILL.md"
+kind = "managed"
+sha256 = "421e7ad2568abb58ff95b220c76eb83f96e607e30c4ee83a5f73f7bdbfc32924"
+
+[[file]]
 path = ".agents/skills/rs-health/SKILL.md"
 kind = "managed"
 sha256 = "3adeadcdeb4be4a6a0101ed483d8d8406baa7593514d9301834493dc8a5b8fc1"
@@ -97,9 +102,19 @@ kind = "managed"
 sha256 = "f05ec02bde20f39bd9de7a6132be44a37ebaa11042e0b2692c0de16b223c8dab"
 
 [[file]]
+path = ".agents/skills/rs-preflight/SKILL.md"
+kind = "managed"
+sha256 = "4b38923b30748d1ce58ff113318e5098286f31e7fe1450eeb69587b5434cc80f"
+
+[[file]]
+path = ".agents/skills/rs-preflight/references/project-metrics.md"
+kind = "managed"
+sha256 = "963bebe3e30997dc485aa650cba38f2c62be19c9685de06ba7687cc9aa52f548"
+
+[[file]]
 path = ".agents/skills/rs-setup/SKILL.md"
 kind = "managed"
-sha256 = "ee930a517a1fea796d52d2b87f0394be11000ebc4ff44b6c09e345a19d92ae6d"
+sha256 = "bbe0986080675cd4323eded87b14662f868dc5dd8d64ea804efb39593e6d3af4"
 
 [[file]]
 path = ".agents/skills/rs-setup/references/agent-identity.md"
@@ -187,6 +202,11 @@ kind = "managed"
 link = "../../.agents/skills/rs-diagnosing-bugs"
 
 [[file]]
+path = ".claude/skills/rs-garden"
+kind = "managed"
+link = "../../.agents/skills/rs-garden"
+
+[[file]]
 path = ".claude/skills/rs-health"
 kind = "managed"
 link = "../../.agents/skills/rs-health"
@@ -200,6 +220,11 @@ link = "../../.agents/skills/rs-ponytail"
 path = ".claude/skills/rs-pr"
 kind = "managed"
 link = "../../.agents/skills/rs-pr"
+
+[[file]]
+path = ".claude/skills/rs-preflight"
+kind = "managed"
+link = "../../.agents/skills/rs-preflight"
 
 [[file]]
 path = ".claude/skills/rs-setup"

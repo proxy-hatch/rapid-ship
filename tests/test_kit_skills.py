@@ -12,7 +12,7 @@ from rapid_ship.cli import main
 from rapid_ship.kit.templates import load_manifest
 
 REPOSITORY = Path(__file__).resolve().parents[1]
-USER_INVOKED = frozenset({"rs-setup", "rs-health", "rs-contribute"})
+USER_INVOKED = frozenset({"rs-setup", "rs-health", "rs-contribute", "rs-garden", "rs-preflight"})
 
 
 def test_only_the_user_invoked_kit_skills_disable_model_invocation() -> None:

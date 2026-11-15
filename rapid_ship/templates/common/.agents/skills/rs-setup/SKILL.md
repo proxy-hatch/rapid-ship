@@ -82,11 +82,19 @@ Explain the trade-offs in [Agent identity](references/agent-identity.md), recomm
 
 ## 9. Mode
 
-Walk sets `every_pr = true`: `merge denied: in Walk the owner merges every pull request; ask the owner to merge PR #` is the merge guard's denial. The owner starts and manages Sessions; at most 3 agents at once is advised in Walk. The owner can widen toward Flight in one Protected PR setting `every_pr = false` and changing CODEOWNERS; offer a readiness review first.
+Walk sets `every_pr = true`: `merge denied: in Walk the owner merges every pull request; ask the owner to merge PR #` is the merge guard's denial. The owner starts and manages Sessions; at most 3 agents at once is advised in Walk. The owner can widen toward Flight in one Protected PR setting `every_pr = false` and changing CODEOWNERS. Offer `rs-preflight` first: the owner invokes it by name, and it reviews the metrics, Alarms, gardening and what holds each Mode, without a verdict.
 
 ## 10. Metrics
 
-This Kit version records no metrics settings; go on to step 11.
+Show the owner the default Suggested thresholds, the `[thresholds]` table of `.rapid-ship/metrics.toml`, and what each limit means. Record the owner's values in that file; it is in the Protected set, so they go in the Setup PR. Leave the first `./devctl metrics` run to `rs-preflight`: it validates the file and reads GitHub.
+
+Offer the metrics Action, a daily GitHub Action that posts the report to one issue with `GITHUB_TOKEN` alone. If the owner accepts, add `.github/workflows/rapid-ship-metrics.yml` to `[kit] optional` in `.rapid-ship/project.toml` and run the versioned sync. The Setup PR then holds a workflow that the Worker App cannot push, so the owner pushes it (step 13).
+
+```sh
+uvx --from "git+https://github.com/proxy-hatch/rapid-ship@v<kit_version>" rapid-ship sync --in-place
+```
+
+With Agent identity off, tell the owner that Revisions report `needs Agent identity`, because without the Apps devctl cannot tell agent PRs from the owner's. Tell the owner that Alarms and incidents are project-defined metrics the owner sets up, and that `rs-preflight` guides that before Flight.
 
 ## 11. Optional skills
 
@@ -106,4 +114,4 @@ For an existing project, after Setup merges, compare its settings with each stac
 
 ## 15. Next
 
-For an existing repository offer `rs-health`. The Kit is ready: the owner starts and manages their own Sessions, which follow AGENTS.md, its Pull requests section included, and the engineering skills. `./devctl check`, the guardrails and the merge guard hold the bar.
+For an existing repository offer `rs-health`. Before the owner widens the Mode toward Flight, offer `rs-preflight`. The Kit is ready: the owner starts and manages their own Sessions, which follow AGENTS.md, its Pull requests section included, and the engineering skills. `./devctl check`, the guardrails and the merge guard hold the bar.
