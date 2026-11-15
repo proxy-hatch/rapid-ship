@@ -4,8 +4,8 @@ import re
 import runpy
 import shlex
 import sys
-from collections.abc import Callable
-from datetime import UTC, datetime
+from collections.abc import Callable, Mapping
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -13,7 +13,7 @@ import pytest
 from check_workspace import stack_table
 from devctl.cli import build_parser
 from devctl.cli import main as devctl_main
-from devctl.command_line import simple_commands
+from devctl.command_line import read_arguments, simple_commands
 from devctl.hook import decide
 from devctl.hook_protocols import (
     PROTECTED_ASK,
@@ -53,10 +53,15 @@ ISSUES = (
     "repos/o/r/issues?labels=incident&state=all&sort=created&direction=desc&per_page=100&page=1"
 )
 TERMINAL = re.compile(r"^\*\*Terminal[^\n]*\n\n```text\n(.*?)^```", re.S | re.M)
+# Step 2's example of the first pass's $SINCE: the window.since it starts from, and the result.
+EXAMPLE = re.compile(r"`window\.since` of `([^`]+)`, `\$SINCE` is `([^`]+)`")
 # A fence that the tests read opens with one of these lines, at the start of a line.
 FENCE_OPENINGS = ("```sh", "```text", "```toml", "```python")
 # The commands that a skill may run unattended, by their leading words. Add a form only after
 # checking that it deletes and resets nothing and publishes only through ./devctl as worker.
+# The leading words are all that a form fixes. Beyond them, only a redirection and the options in
+# OVERWRITING_OPTIONS are stopped: any other option is not constrained, and neither is a > that
+# quotation hides, as in "$(git log > file)".
 FORMS = (
     ("git", "status", "--short"),
     ("git", "fetch", "origin"),
@@ -79,6 +84,19 @@ FORMS = (
     ("./devctl", "as", "worker", "gh", "pr", "create"),
     ("./devctl", "as", "worker", "gh", "issue", "create"),
 )
+# The options that make an allowed git command overwrite a file, discard work or run a program,
+# by subcommand. _overwrites also reads a refspec that starts with + in git fetch, which forces
+# the update of a local branch.
+OVERWRITING_OPTIONS = {
+    "diff": frozenset({"--output"}),
+    "grep": frozenset({"-O", "--open-files-in-pager"}),
+    "log": frozenset({"--output"}),
+    "show": frozenset({"--output"}),
+    "switch": frozenset({"--discard-changes", "--force", "-f"}),
+}
+# What the shell reads literally, so that a > in it redirects nothing: a backslash and the
+# character after it, '...' and "...".
+LITERAL_TEXT = re.compile(r"\\.|'[^']*'|\"(?:[^\"\\]|\\.)*\"", re.S)
 # The only files that an agent deletes: the bodies it wrote for a PR or an issue.
 BODY_FILES = frozenset({"garden-pr.md", "garden-task.md", "preflight-pr.md"})
 # The one command that runs a program from outside the repository, and it runs whole.
@@ -131,12 +149,10 @@ def _terminal_commands(text: str) -> list[str]:
     return [line for block in TERMINAL.findall(text) for line in _lines(block)]
 
 
-def _concrete(command: str) -> str:
+def _concrete(command: str, values: Mapping[str, str] = PLACEHOLDERS) -> str:
     """The command with a safe value for each $NAME or <name> placeholder."""
-    named = re.sub(
-        r"\$\{?([A-Z][A-Z_]*)\}?", lambda found: PLACEHOLDERS.get(found[1], "value"), command
-    )
-    return re.sub(r"<([a-z_ ]+)>", lambda found: PLACEHOLDERS.get(found[1], "value"), named)
+    named = re.sub(r"\$\{?([A-Z][A-Z_]*)\}?", lambda found: values.get(found[1], "value"), command)
+    return re.sub(r"<([a-z_ ]+)>", lambda found: values.get(found[1], "value"), named)
 
 
 def _branches() -> LocalBranches:
@@ -155,19 +171,46 @@ def _allowed(words: tuple[str, ...]) -> bool:
     return words == KIT_SYNC or any(words[: len(form)] == form for form in FORMS)
 
 
+def _redirects(command: str) -> bool:
+    """Whether the command writes to a file with > or >>, which simple_commands leaves out."""
+    return ">" in LITERAL_TEXT.sub("", command)
+
+
+def _overwrites(words: tuple[str, ...]) -> list[str]:
+    """The options of OVERWRITING_OPTIONS, and the + refspecs of git fetch, that a git command
+    holds."""
+    if len(words) < 2 or words[0] != "git":
+        return []
+    named = OVERWRITING_OPTIONS.get(words[1], frozenset())
+    found = []
+    for argument in read_arguments(words[2:], frozenset()):
+        word = argument.option or argument.value or ""
+        forced = words[1] == "fetch" and argument.option is None and word.startswith("+")
+        if argument.option in named or forced:
+            found.append(word)
+    return found
+
+
 def _problems(command: str, root: Path) -> list[str]:
     """Why an agent command is not one that a skill may run unattended; empty when it is.
 
     decide leaves out the merge guard, which run_hook runs after it, so find_merge must find no
-    merge. The hook has no rule for deleting or resetting, so FORMS lists what is allowed.
+    merge. The hook has no rule for deleting, resetting or overwriting, so FORMS lists what is
+    allowed, and a redirection or an option of OVERWRITING_OPTIONS is a problem of its own.
     """
     decision, reason = _decide(command, root)
     problems = [f"the hook answers {decision}: {reason}"] if decision else []
+    if _redirects(command):
+        problems.append(f"it redirects output: {command}")
     for words in simple_commands(command):
         if find_merge(words, _branches) is not None:
             problems.append(f"it merges: {shlex.join(words)}")
         if not _allowed(words):
             problems.append(f"it is not an allowed form: {shlex.join(words)}")
+        problems += [
+            f"it uses {found}, which overwrites, discards or runs a program: {shlex.join(words)}"
+            for found in _overwrites(words)
+        ]
     return problems
 
 
@@ -224,6 +267,18 @@ def test_the_skills_hold_only_the_fences_the_tests_read() -> None:
         ("git clean -fdx", "it is not an allowed form"),
         ("git status --short && git reset --hard", "it is not an allowed form"),
         ("git push -u origin garden-2026-11-16", "the hook answers deny"),
+        ("git switch -C x main", "it is not an allowed form"),
+        ("git log > README.md", "it redirects output"),
+        ("git status --short >> AGENTS.md", "it redirects output"),
+        ("git switch -c x --discard-changes main", "which overwrites, discards or runs a program"),
+        ("git switch -c x -f main", "which overwrites, discards or runs a program"),
+        ("git switch -c x --force main", "which overwrites, discards or runs a program"),
+        ("git show --output=README.md HEAD", "which overwrites, discards or runs a program"),
+        ("git log --output README.md", "which overwrites, discards or runs a program"),
+        ("git diff --name-only --output=README.md", "which overwrites, discards or runs a program"),
+        ("git grep -O'sh -c x' pattern", "which overwrites, discards or runs a program"),
+        ("git grep -n --open-files-in-pager=sh x", "which overwrites, discards or runs a program"),
+        ("git fetch origin +main:main", "which overwrites, discards or runs a program"),
     ],
 )
 def test_the_command_check_stops_an_unsafe_command(
@@ -234,7 +289,16 @@ def test_the_command_check_stops_an_unsafe_command(
 
 @pytest.mark.parametrize(
     "command",
-    ["git status --short", "rm -f garden-pr.md garden-task.md", "./devctl as worker push"],
+    [
+        "git status --short",
+        "rm -f garden-pr.md garden-task.md",
+        "./devctl as worker push",
+        "git fetch origin",
+        "git switch -c garden-2026-11-16 main",
+        'git grep -n -e "a > b" -- docs',
+        "gh api repos/o/r/pulls --jq '.[] | select(.number > 3)'",
+        'git log --first-parent --format=%H --since="2026-11-07T00:00:00Z" main',
+    ],
 )
 def test_the_command_check_passes_the_forms_the_skills_run(command: str, tmp_path: Path) -> None:
     assert _problems(command, tmp_path) == []
@@ -244,6 +308,7 @@ def test_the_command_check_passes_the_forms_the_skills_run(command: str, tmp_pat
     "fence",
     [
         "  ```sh\n  git push -u origin main\n  ```\n",
+        "  ```sh\ngit push -u origin main\n```\n",
         "```bash\ngit push -u origin main\n```\n",
         "```\nrm -rf docs\n```\n",
         "````sh\ngit push -u origin main\n````\n",
@@ -338,6 +403,97 @@ def test_rs_garden_handles_a_missing_window_before_reading_its_start() -> None:
     text = GARDEN.read_text()
     assert text.index('"window": null') < text.index("`window.since`")
     assert "list in the PR body the interval that no run covered" in text
+
+
+def _utc(stamp: str) -> datetime:
+    return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+
+
+def _day_before(window_since: str) -> str:
+    """$SINCE by step 2's rule: 00:00:00Z of the UTC day before window.since."""
+    day = _utc(window_since).astimezone(UTC).date() - timedelta(days=1)
+    return f"{day:%Y-%m-%d}T00:00:00Z"
+
+
+def _worked_example(step: str) -> tuple[str, str]:
+    """The window.since and the $SINCE that step 2 gives as its example."""
+    found = EXAMPLE.search(step)
+    assert found, "rs-garden step 2 gives no example of $SINCE for a window.since"
+    return found[1], found[2]
+
+
+def _step_command(step: str, program: str) -> str:
+    """The one agent command of a step that starts with program."""
+    [command] = [found for found in _agent_commands(step) if found.startswith(program)]
+    return command
+
+
+def _commit_at(root: Path, name: str, when: datetime) -> str:
+    """An empty commit dated when, which stands for the squash commit of a merged PR."""
+    stamp = when.strftime("%Y-%m-%dT%H:%M:%SZ")
+    env = {"GIT_AUTHOR_DATE": stamp, "GIT_COMMITTER_DATE": stamp}
+    committed = run_process(["git", "commit", "-q", "--allow-empty", "-m", name], root, 30, env)
+    assert committed.returncode == 0, committed.stderr
+    return run_process(["git", "rev-parse", "HEAD"], root, 30).stdout.strip()
+
+
+def _run(command: str, values: Mapping[str, str], root: Path) -> list[str]:
+    """The words of a skill command's output, with a value for each placeholder."""
+    result = run_process(shlex.split(_concrete(command, values)), root, 30)
+    assert result.returncode == 0, f"{command}: {result.stderr}"
+    return result.stdout.split()
+
+
+def test_rs_garden_starts_the_first_pass_a_day_before_window_since() -> None:
+    step = _step(GARDEN, "2")
+    window_since, since = _worked_example(step)
+    assert since == _day_before(window_since)
+    assert "moved back to 00:00:00Z of the previous UTC day" in step
+
+
+@pytest.mark.parametrize(
+    ("seconds_early", "young"),
+    [(1, False), (0, False), (1, True)],
+    ids=["a second early", "the same second", "a young repository"],
+)
+def test_rs_garden_reads_the_oldest_pr_whichever_second_github_dates_its_merge(
+    git_repo: Path, seconds_early: int, young: bool
+) -> None:
+    """Simulated: a scratch repository whose commit dates stand for GitHub's squash merges.
+
+    GitHub's merged_at, which window.since holds, can be a second after its commit's own date. A
+    young repository holds its first commit inside the start that step 2 gives. Step 3 must read
+    the oldest PR of the window and the PR before it that the start also reaches, and nothing
+    older.
+    """
+    step = _step(GARDEN, "2")
+    window_since, since = _worked_example(step)
+    start, merged = _utc(since), _utc(window_since) - timedelta(seconds=seconds_early)
+    older = (
+        [("first commit", start + timedelta(hours=1))]
+        if young
+        else [
+            ("first commit", start - timedelta(days=30)),
+            ("before the start", start - timedelta(hours=12)),
+        ]
+    )
+    history = [
+        *older,
+        ("extra", start + timedelta(hours=12)),
+        ("oldest", merged),
+        ("later", merged + timedelta(hours=6)),
+        ("tip", merged + timedelta(hours=30)),
+    ]
+    shas = {name: _commit_at(git_repo, name, when) for name, when in history}
+    values = {**PLACEHOLDERS, "SINCE": since, "TIP": shas["tip"]}
+    listed = _run(_step_command(step, "git log "), values, git_repo)
+    parent = _step_command(step, "git rev-parse ")
+    [through] = _run(parent, {**values, "SHA": listed[-1]}, git_repo)
+    read = _run(
+        _step_command(_step(GARDEN, "3"), "git log "), {**values, "THROUGH": through}, git_repo
+    )
+    names = {sha: name for name, sha in shas.items()}
+    assert [names[sha] for sha in read] == ["tip", "later", "oldest", "extra"]
 
 
 def _entry(status: str) -> str:

@@ -78,10 +78,14 @@ git rev-list --first-parent --count "$THROUGH..$TIP"
 
 When the count is 0 and no incident record is dated since the cursor's `date` (read them as step 4 says), report that there is nothing to garden and stop.
 
-**First pass.** The range starts just before the oldest PR in the window. The report holds `"window": null` when the GitHub API allowance ran out before the window was built. It holds `window.since` as `null` when no PR has merged. In either case stop and report that the window is unavailable, with the `reason` of any metric. Otherwise `$SINCE` is `window.since`. List the first-parent commits since `$SINCE`, newest first. The last one, `$SHA`, merged the oldest PR, and its parent is `$THROUGH`:
+**First pass.** The range starts at or before the oldest PR in the window. The report holds `"window": null` when the GitHub API allowance ran out before the window was built. It holds `window.since` as `null` when no PR has merged. In either case stop and report that the window is unavailable, with the `reason` of any metric.
+
+Otherwise `$SINCE` is `window.since` moved back to 00:00:00Z of the previous UTC day: for a `window.since` of `2026-11-08T04:15:17Z`, `$SINCE` is `2026-11-07T00:00:00Z`. The margin is needed because GitHub can date a squash commit one second before the `merged_at` that `window.since` holds, and `git log --since` drops a commit dated before `$SINCE`. Work the date out yourself, because GNU and BSD `date` differ.
+
+List the first-parent commits since `$SINCE`, newest first, without the first commit of the repository, which has no parent. The last one, `$SHA`, is the commit that merged the oldest PR of the window or an earlier commit. Step 3 reads the PRs of earlier commits like the others, which does no harm. The parent of `$SHA` is `$THROUGH`:
 
 ```sh
-git log --first-parent --format=%H --since="$SINCE" "$TIP"
+git log --first-parent --min-parents=1 --format=%H --since="$SINCE" "$TIP"
 git rev-parse "$SHA^"
 ```
 
