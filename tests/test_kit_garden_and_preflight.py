@@ -59,9 +59,10 @@ EXAMPLE = re.compile(r"`window\.since` of `([^`]+)`, `\$SINCE` is `([^`]+)`")
 FENCE_OPENINGS = ("```sh", "```text", "```toml", "```python")
 # The commands that a skill may run unattended, by their leading words. Add a form only after
 # checking that it deletes and resets nothing and publishes only through ./devctl as worker.
-# The leading words are all that a form fixes. Beyond them, only a redirection and the options in
-# OVERWRITING_OPTIONS are stopped: any other option is not constrained, and neither is a > that
-# quotation hides, as in "$(git log > file)".
+# The leading words are all that a form fixes. Beyond them, only a redirection outside quotes, the
+# options of OVERWRITING_OPTIONS and a forced refspec are stopped: any other option is not
+# constrained, as in git commit --amend, and neither is a > that quotation hides, as in
+# "$(git log > file)".
 FORMS = (
     ("git", "status", "--short"),
     ("git", "fetch", "origin"),
@@ -84,13 +85,18 @@ FORMS = (
     ("./devctl", "as", "worker", "gh", "pr", "create"),
     ("./devctl", "as", "worker", "gh", "issue", "create"),
 )
-# The options that make an allowed git command overwrite a file, discard work or run a program,
-# by subcommand. _overwrites also reads a refspec that starts with + in git fetch, which forces
-# the update of a local branch.
+# Examples of the options that make an allowed git command write a named file, run a named
+# program or throw away local changes or commits, by subcommand: what one pass over the options
+# of each git subcommand in FORMS found. An option that the table lacks is unchecked. _overwrites
+# also reads a long option as named when a named one starts with it, as git reads --discard for
+# --discard-changes, and a refspec that starts with + in git fetch, which forces the update of a
+# local branch.
 OVERWRITING_OPTIONS = {
     "diff": frozenset({"--output"}),
+    "fetch": frozenset({"--force", "--upload-pack", "-f"}),
     "grep": frozenset({"-O", "--open-files-in-pager"}),
     "log": frozenset({"--output"}),
+    "rev-list": frozenset({"--output"}),
     "show": frozenset({"--output"}),
     "switch": frozenset({"--discard-changes", "--force", "-f"}),
 }
@@ -176,9 +182,22 @@ def _redirects(command: str) -> bool:
     return ">" in LITERAL_TEXT.sub("", command)
 
 
+def _named(option: str | None, named: frozenset[str]) -> bool:
+    """Whether an option is a named one, or a long option that a named one starts with.
+
+    git reads an unambiguous prefix of a long option as that option and rejects an ambiguous
+    one, which this check stops all the same. read_arguments gives a dash inside a cluster of
+    short options as the option --, which is no prefix.
+    """
+    if option is None:
+        return False
+    prefixed = option.startswith("--") and option != "--"
+    return option in named or (prefixed and any(name.startswith(option) for name in named))
+
+
 def _overwrites(words: tuple[str, ...]) -> list[str]:
-    """The options of OVERWRITING_OPTIONS, and the + refspecs of git fetch, that a git command
-    holds."""
+    """The options of OVERWRITING_OPTIONS, in full or as a prefix of a long one, and the +
+    refspecs of git fetch, that a git command holds."""
     if len(words) < 2 or words[0] != "git":
         return []
     named = OVERWRITING_OPTIONS.get(words[1], frozenset())
@@ -186,7 +205,7 @@ def _overwrites(words: tuple[str, ...]) -> list[str]:
     for argument in read_arguments(words[2:], frozenset()):
         word = argument.option or argument.value or ""
         forced = words[1] == "fetch" and argument.option is None and word.startswith("+")
-        if argument.option in named or forced:
+        if _named(argument.option, named) or forced:
             found.append(word)
     return found
 
@@ -279,12 +298,52 @@ def test_the_skills_hold_only_the_fences_the_tests_read() -> None:
         ("git grep -O'sh -c x' pattern", "which overwrites, discards or runs a program"),
         ("git grep -n --open-files-in-pager=sh x", "which overwrites, discards or runs a program"),
         ("git fetch origin +main:main", "which overwrites, discards or runs a program"),
+        ("git rev-list --output=README.md HEAD", "which overwrites, discards or runs a program"),
+        ("git fetch origin --upload-pack=sh", "which overwrites, discards or runs a program"),
+        ("git fetch origin --force main:main", "which overwrites, discards or runs a program"),
+        ("git fetch origin -f main:main", "which overwrites, discards or runs a program"),
     ],
 )
 def test_the_command_check_stops_an_unsafe_command(
     command: str, problem: str, tmp_path: Path
 ) -> None:
     assert any(problem in found for found in _problems(command, tmp_path))
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git switch -c x --discard main",
+        "git grep --open=sh pattern",
+        "git grep --open-files=sh pattern",
+        "git fetch origin --upload=sh",
+    ],
+)
+def test_the_command_check_stops_a_long_option_that_git_reads_as_a_named_one(
+    command: str, tmp_path: Path
+) -> None:
+    """git reads an unambiguous prefix of a long option as that option."""
+    problem = "which overwrites, discards or runs a program"
+    assert any(problem in found for found in _problems(command, tmp_path))
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git log --format=%H -- --output=README.md",
+        "git diff --name-only --output-indicator-new=+ a b",
+        "git grep -e'a-b' docs",
+    ],
+    ids=[
+        "a path after --",
+        "a longer option that starts as a named one",
+        "a dash inside a cluster of short options",
+    ],
+)
+def test_the_command_check_passes_what_only_resembles_a_named_option(
+    command: str, tmp_path: Path
+) -> None:
+    assert _problems(command, tmp_path) == []
 
 
 @pytest.mark.parametrize(
@@ -309,6 +368,7 @@ def test_the_command_check_passes_the_forms_the_skills_run(command: str, tmp_pat
     [
         "  ```sh\n  git push -u origin main\n  ```\n",
         "  ```sh\ngit push -u origin main\n```\n",
+        "```sh\ngit push -u origin main\n  ```\n",
         "```bash\ngit push -u origin main\n```\n",
         "```\nrm -rf docs\n```\n",
         "````sh\ngit push -u origin main\n````\n",
@@ -424,8 +484,9 @@ def _worked_example(step: str) -> tuple[str, str]:
 
 def _step_command(step: str, program: str) -> str:
     """The one agent command of a step that starts with program."""
-    [command] = [found for found in _agent_commands(step) if found.startswith(program)]
-    return command
+    found = [command for command in _agent_commands(step) if command.startswith(program)]
+    assert len(found) == 1, f"the step holds {len(found)} commands that start with {program!r}"
+    return found[0]
 
 
 def _commit_at(root: Path, name: str, when: datetime) -> str:
@@ -442,6 +503,44 @@ def _run(command: str, values: Mapping[str, str], root: Path) -> list[str]:
     result = run_process(shlex.split(_concrete(command, values)), root, 30)
     assert result.returncode == 0, f"{command}: {result.stderr}"
     return result.stdout.split()
+
+
+def _first_pass_history(root: Path, seconds_early: int = 1, young: bool = False) -> dict[str, str]:
+    """The commits of a repository dated as step 2's worked example sets them, by name.
+
+    oldest stands for the squash commit of the window's oldest PR, dated seconds_early before
+    window.since, extra for a PR that the start also reaches, and tip for the newest. A young
+    repository holds its first commit inside the start.
+    """
+    window_since, since = _worked_example(_step(GARDEN, "2"))
+    start, merged = _utc(since), _utc(window_since) - timedelta(seconds=seconds_early)
+    older = (
+        [("first commit", start + timedelta(hours=1))]
+        if young
+        else [
+            ("first commit", start - timedelta(days=30)),
+            ("before the start", start - timedelta(hours=12)),
+        ]
+    )
+    history = [
+        *older,
+        ("extra", start + timedelta(hours=12)),
+        ("oldest", merged),
+        ("later", merged + timedelta(hours=6)),
+        ("tip", merged + timedelta(hours=30)),
+    ]
+    return {name: _commit_at(root, name, when) for name, when in history}
+
+
+def _shallow_clone(source: Path, destination: Path, depth: int) -> Path:
+    """A clone of source that holds depth commits; git ignores --depth for a path without file://."""
+    cloned = run_process(
+        ["git", "clone", "-q", f"--depth={depth}", f"file://{source}", str(destination)],
+        destination.parent,
+        60,
+    )
+    assert cloned.returncode == 0, cloned.stderr
+    return destination
 
 
 def test_rs_garden_starts_the_first_pass_a_day_before_window_since() -> None:
@@ -467,24 +566,8 @@ def test_rs_garden_reads_the_oldest_pr_whichever_second_github_dates_its_merge(
     older.
     """
     step = _step(GARDEN, "2")
-    window_since, since = _worked_example(step)
-    start, merged = _utc(since), _utc(window_since) - timedelta(seconds=seconds_early)
-    older = (
-        [("first commit", start + timedelta(hours=1))]
-        if young
-        else [
-            ("first commit", start - timedelta(days=30)),
-            ("before the start", start - timedelta(hours=12)),
-        ]
-    )
-    history = [
-        *older,
-        ("extra", start + timedelta(hours=12)),
-        ("oldest", merged),
-        ("later", merged + timedelta(hours=6)),
-        ("tip", merged + timedelta(hours=30)),
-    ]
-    shas = {name: _commit_at(git_repo, name, when) for name, when in history}
+    _, since = _worked_example(step)
+    shas = _first_pass_history(git_repo, seconds_early, young)
     values = {**PLACEHOLDERS, "SINCE": since, "TIP": shas["tip"]}
     listed = _run(_step_command(step, "git log "), values, git_repo)
     parent = _step_command(step, "git rev-parse ")
@@ -494,6 +577,57 @@ def test_rs_garden_reads_the_oldest_pr_whichever_second_github_dates_its_merge(
     )
     names = {sha: name for name, sha in shas.items()}
     assert [names[sha] for sha in read] == ["tip", "later", "oldest", "extra"]
+
+
+@pytest.mark.parametrize(
+    ("depth", "listed"),
+    [(3, ["tip", "later"]), (1, [])],
+    ids=["a clone that ends at the oldest PR", "a clone of one commit"],
+)
+def test_rs_garden_stops_the_first_pass_in_a_shallow_clone(
+    git_repo: Path, tmp_path: Path, depth: int, listed: list[str]
+) -> None:
+    """Simulated: a file:// clone of a scratch repository stands for a CI checkout.
+
+    The oldest commit of a shallow clone has no parent there, so step 2's listing leaves it out
+    and $THROUGH lands past the window's oldest PR. Step 1 must stop the pass before that.
+    """
+    shas = _first_pass_history(git_repo)
+    clone = _shallow_clone(git_repo, tmp_path / "clone", depth)
+    first, second = _step(GARDEN, "1"), _step(GARDEN, "2")
+    check = _step_command(first, "git rev-parse ")
+    assert _run(check, PLACEHOLDERS, clone) == ["true"]
+    assert _run(check, PLACEHOLDERS, git_repo) == ["false"]
+    assert f"When `{check}` prints `true`, stop" in first
+    _, since = _worked_example(second)
+    values = {**PLACEHOLDERS, "SINCE": since, "TIP": shas["tip"]}
+    found = _run(_step_command(second, "git log "), values, clone)
+    names = {sha: name for name, sha in shas.items()}
+    assert [names[sha] for sha in found] == listed
+
+
+@pytest.mark.parametrize(
+    "one_commit", [True, False], ids=["a repository with one commit", "no commit since $SINCE"]
+)
+def test_rs_garden_stops_the_first_pass_when_the_listing_is_empty(
+    git_repo: Path, one_commit: bool
+) -> None:
+    """Simulated: a scratch repository whose commit dates stand for GitHub's squash merges.
+
+    With no commit since $SINCE that has a parent there is no $SHA, and so no $THROUGH.
+    """
+    step = _step(GARDEN, "2")
+    _, since = _worked_example(step)
+    start = _utc(since)
+    if one_commit:
+        tip = _commit_at(git_repo, "only commit", start + timedelta(hours=1))
+    else:
+        _commit_at(git_repo, "first commit", start - timedelta(days=3))
+        tip = _commit_at(git_repo, "tip", start - timedelta(hours=1))
+    values = {**PLACEHOLDERS, "SINCE": since, "TIP": tip}
+    assert _run(_step_command(step, "git log "), values, git_repo) == []
+    assert "When the listing is empty, no commit since `$SINCE` has a parent in this clone" in step
+    assert "stop and report that the pass cannot find `$THROUGH`" in step
 
 
 def _entry(status: str) -> str:

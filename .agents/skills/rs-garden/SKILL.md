@@ -37,15 +37,16 @@ Every `AGENTS.md` file is in the Protected set, and a project can protect more p
 
 ### 1. Preconditions
 
-The work tree is clean, devctl reads its settings and no earlier pass waits.
+The work tree is clean, the clone holds the full history, devctl reads its settings and no earlier pass waits.
 
 ```sh
 git status --short
+git rev-parse --is-shallow-repository
 git fetch origin
 ./devctl doctor --settings
 ```
 
-`git status --short` must print nothing; otherwise stop and name the changed files. When `./devctl doctor --settings` exits 2, stop and pass on its message and fix. Never work around it.
+`git status --short` must print nothing; otherwise stop and name the changed files. When `git rev-parse --is-shallow-repository` prints `true`, stop and report that the pass needs the full history: the owner runs `git fetch --unshallow` and starts the pass again. When `./devctl doctor --settings` exits 2, stop and pass on its message and fix. Never work around it.
 
 The next command prints the URL of each open PR that changes `docs/corrections/last-pass.toml`. When it prints one, the previous pass still waits: stop and point to that URL.
 
@@ -82,12 +83,14 @@ When the count is 0 and no incident record is dated since the cursor's `date` (r
 
 Otherwise `$SINCE` is `window.since` moved back to 00:00:00Z of the previous UTC day: for a `window.since` of `2026-11-08T04:15:17Z`, `$SINCE` is `2026-11-07T00:00:00Z`. The margin is needed because GitHub can date a squash commit one second before the `merged_at` that `window.since` holds, and `git log --since` drops a commit dated before `$SINCE`. Work the date out yourself, because GNU and BSD `date` differ.
 
-List the first-parent commits since `$SINCE`, newest first, without the first commit of the repository, which has no parent. The last one, `$SHA`, is the commit that merged the oldest PR of the window or an earlier commit. Step 3 reads the PRs of earlier commits like the others, which does no harm. The parent of `$SHA` is `$THROUGH`:
+List the first-parent commits since `$SINCE`, newest first, without a commit that has no parent in this clone: the first commit of the repository or, in a shallow clone, which step 1 stops, its oldest commit. The last one, `$SHA`, is the commit that merged the oldest PR of the window or an earlier commit. Step 3 reads the PRs of earlier commits like the others, which does no harm. The parent of `$SHA` is `$THROUGH`:
 
 ```sh
 git log --first-parent --min-parents=1 --format=%H --since="$SINCE" "$TIP"
 git rev-parse "$SHA^"
 ```
+
+When the listing is empty, no commit since `$SINCE` has a parent in this clone, as in a repository with one commit or a shallow clone: stop and report that the pass cannot find `$THROUGH`.
 
 Create the pass branch at `$TIP`. When the branch exists, stop: an earlier pass today left it.
 
