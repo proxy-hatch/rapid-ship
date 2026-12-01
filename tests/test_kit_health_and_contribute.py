@@ -123,3 +123,119 @@ def test_shared_audit_covers_golden_path_drift() -> None:
     assert "docs/golden-paths/" in audit
     assert "merged code" in audit
     assert "golden path" in audit
+
+
+def test_proposed_task_requires_a_run_that_fails_on_the_original_and_passes_on_the_fix() -> None:
+    path = SKILLS / "rs-health/references/proposed-task.md"
+    text = " ".join(path.read_text().lower().split())
+    for phrase in (
+        "original form",
+        "the commit before the fix, or a fixture copied from it",
+        "fails there",
+        "passes on the fix",
+        "evidence section",
+        "only in the pull request that shows that run",
+        "adds or changes a check or a test",
+        "proves a safe interface bans the misuse",
+        "adds or changes neither a check nor a test",
+        "no such run",
+    ):
+        assert phrase in text, phrase
+
+
+def test_shared_audit_proposes_tasks_for_workarounds_stale_rules_and_unlinked_markdown() -> None:
+    audit = (SKILLS / "rs-health/references/audit.md").read_text()
+    sections = {
+        part.split("\n", 1)[0]: " ".join(part.lower().split()) for part in audit.split("\n## ")[1:]
+    }
+    items = {
+        "Rung 1": (
+            "same workaround in more than one place",
+            "reads it as the accepted way",
+            "removes the cause once, for every copy",
+        ),
+        "Rung 2": (
+            "advisory rule whose mistake can no longer happen",
+            "a safe interface or a check now prevents it",
+            "propose a task that deletes the rule",
+        ),
+        "Rung 3": (
+            "comment that justifies a workaround or a quick fix",
+            "fixes the root cause",
+            "verified reason",
+            "a verified reason and validation",
+            "tracked removal condition",
+            "markdown that no guide links to",
+            "markdown added in the range",
+            "links the file from the guide that owns it",
+            "folds it into an existing document",
+            "leave out what the kit already indexes",
+            "corrections ledger entries, which `docs/corrections/readme.md` defines",
+        ),
+    }
+    for rung, phrases in items.items():
+        for phrase in phrases:
+            assert phrase in sections[rung], (rung, phrase)
+
+
+def squashed(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def audit_section(rung: str) -> str:
+    audit = (SKILLS / "rs-health/references/audit.md").read_text()
+    sections = {part.split("\n", 1)[0]: part for part in audit.split("\n## ")[1:]}
+    return squashed(sections[rung])
+
+
+def test_proposed_task_opens_its_prevention_section_with_the_scope() -> None:
+    text = (SKILLS / "rs-health/references/proposed-task.md").read_text()
+    section = text.split("## A task that proposes a prevention\n", 1)[1]
+    scope = squashed(section.strip().split("\n\n", 1)[0])
+    assert "adds or changes a check or a test" in scope
+    assert "run the new or changed check or test" not in scope
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "add this run to the task's acceptance criteria",
+        "if no commit holds the mistake",
+        "the original form is a fixture that reproduces the mistake as the entry describes it",
+        "a safe interface comes with that check or test, so it always has the run",
+        "says in its task that it has no such run",
+        "an advisory rule, a skill or an owner step",
+        "a check fails when it reports the mistake",
+        "a test fails when it does not pass",
+        "when the proof is a test that feeds the original form to a check",
+        "the check must report the mistake there, so the test passes",
+    ],
+)
+def test_proposed_task_pins_the_original_form_and_what_failing_means(phrase: str) -> None:
+    text = squashed((SKILLS / "rs-health/references/proposed-task.md").read_text())
+    assert phrase in text
+
+
+@pytest.mark.parametrize(
+    ("rung", "phrase"),
+    [
+        ("Rung 1", "search the whole repository for the other copies of a workaround"),
+        ("Rung 3", "a guide is an `agents.md` file"),
+        ("Rung 3", "a guide links a file when the guide links the file"),
+        ("Rung 3", "or the directory that directly holds the file"),
+        ("Rung 3", "or links a document that links the file in the same way"),
+        ("Rung 3", "any chain of links counts"),
+        ("Rung 3", "or deletes it"),
+        ("Rung 3", "pattern files and golden paths, which the readme in their directory defines"),
+        ("Rung 3", "leave out markdown inside a skill directory"),
+        ("Rung 3", "a harness reaches a skill through its `skill.md`, not through a guide"),
+        ("Rung 3", "leave out a `claude.md` that is a symlink to the guide beside it"),
+        ("Rung 3", "or that only imports or links to that guide"),
+    ],
+)
+def test_shared_audit_pins_what_it_flags_and_leaves_out(rung: str, phrase: str) -> None:
+    assert phrase in audit_section(rung)
+
+
+def test_shared_audit_does_not_say_the_map_step_checks_skill_files() -> None:
+    assert "which the `map` step checks" not in audit_section("Rung 3")
