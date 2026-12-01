@@ -18,7 +18,7 @@ The settings hold the code owner, the Mode (`[escalation] every_pr`), whether `d
 - Install TypeScript dependencies before checks: `./devctl check --install` runs `npm ci --no-audit --no-fund` in each TypeScript stack first; each needs a committed `package-lock.json`.
 - Fast check, which the pre-commit hook runs: `./devctl check --tier fast`.
 - Doctor: `./devctl doctor` reports what this machine, this repository and its GitHub settings lack; `--skills` also starts one headless Claude Code Session when `claude` is on `PATH`, and `--settings` checks only git, the settings files and the Claude Code, agy and Codex wiring.
-- Metrics: `./devctl metrics [--window <n>] [--json | --post]` reports the basic metrics of Spec 3 and the project-defined ones, read-only except for `--post`, which writes the report to the job summary and one metrics issue and runs only inside GitHub Actions; this repository has not opted in to the scheduled metrics Action.
+- Metrics: `./devctl metrics [--window <n>] [--json | --post]` reports the basic metrics of Spec 3 and the project-defined ones, read-only except for `--post`, which writes the report to the job summary and one metrics issue and runs only inside GitHub Actions; this repository has opted in to the scheduled metrics Action, which runs `--post` daily at 05:41 UTC and on demand, and `github-actions[bot]` owns the issue.
 - Tests: `uv run pytest`; devctl's tests only: `uv run pytest tests/devctl`.
 - After changing a Kit template: `uv run rapid-ship sync --in-place`, then `uv run rapid-ship status --strict`.
 - Documentation site: `npm --prefix website ci --no-audit --no-fund` once, then `npm --prefix website run build`.
