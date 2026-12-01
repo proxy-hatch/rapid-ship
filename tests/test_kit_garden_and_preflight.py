@@ -474,10 +474,20 @@ def test_rs_garden_puts_the_prevention_run_in_a_task_and_ties_the_sign_off_of_an
     assert phrase in " ".join(_step(GARDEN, step).split())
 
 
-@pytest.mark.parametrize("phrase", ["fetch-depth: 0", "second parent"])
+@pytest.mark.parametrize(
+    "phrase",
+    ["fetch-depth: 0", "second parent", "joined `$DEFAULT` only through the second parent"],
+)
 def test_rs_garden_tells_a_scheduled_pass_what_its_checkout_must_hold(phrase: str) -> None:
     scheduling = GARDEN.read_text().split("\n## Scheduling\n", 1)[1].split("\n## ", 1)[0]
     assert phrase in " ".join(scheduling.split())
+
+
+def test_rs_garden_names_the_default_branch_by_its_placeholder_never_as_main() -> None:
+    """A project's default branch can have any name, so no code span of the skill may say main."""
+    lines = GARDEN.read_text().splitlines()
+    spans = [span for line in lines for span in re.findall("`([^`]+)`", line)]
+    assert [span for span in spans if "main" in re.split("[^A-Za-z0-9_]+", span)] == []
 
 
 def test_rs_garden_proposes_golden_paths_and_defers_protected_fixes() -> None:

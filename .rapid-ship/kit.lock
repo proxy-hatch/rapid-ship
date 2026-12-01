@@ -59,7 +59,7 @@ sha256 = "35103539fc36873eea36074769ad454f9379d6fc8b2dc0e26ce987fd3bfe5503"
 [[file]]
 path = ".agents/skills/rs-garden/SKILL.md"
 kind = "managed"
-sha256 = "6000cc69c344ed5fa08259baf59947dc58c78b81322f98a85d385ab14dcae6ba"
+sha256 = "ae649790f569c3510898e9a6d016c8627408707e84fb14d189aed7600dda6dd6"
 
 [[file]]
 path = ".agents/skills/rs-health/SKILL.md"
