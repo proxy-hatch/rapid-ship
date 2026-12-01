@@ -1585,4 +1585,97 @@ Not covered: the skills in a Session, which Task 14 runs. Also unrun against the
 
 ### 3.9
 
-Pending.
+**The documents pass.** This is PR 3.9 without the pages. It checked the statements of Spec 3, this plan, its index and four guides that PRs 3.1 to 3.8 left stale or incomplete against `main` at `7a2cc3f`, and it changed the ones that a check showed to be wrong or incomplete. Its commits are `b33e9e8` (Spec 3), `8d1f4fe` (this plan and its index), `10b7519` (the root guide, ARCHITECTURE.md, the tools guide and the tests guide), `2cea0b0` (two sentences of the 3.7a and 3.7c records and one of ARCHITECTURE.md, which a second read of the added lines found imprecise) and the commit that adds this record. Every observation of the pass ran on git 2.54.0 (Apple Git-157) on 2026-12-01. The pass ran no `gh` command and made no GitHub API request of its own, so each statement about GitHub rests on the code and the recorded tests of `main`.
+
+Commands, each with its exit code and its summary line:
+
+- `./devctl doctor --settings`: exit 0; `doctor: 5 ok, 0 missing, 0 unknown`.
+- On `7a2cc3f`: `uv run pytest tests/test_kit_garden_and_preflight.py -q`: exit 0; `84 passed in 16.51s`. `uv run rapid-ship status --strict`: exit 0; `120 managed files unchanged.`
+- On `10b7519`: `uv run rapid-ship status --strict`: exit 0; `120 managed files unchanged.` `./devctl check --tier fast`: exit 0; `format`, `lint`, `map`, `exceptions`, `file-size`, `kit` and `vendored` passed. `git diff --check 7a2cc3f 10b7519`: exit 0.
+- On `10b7519`, through the shared slot script, the site build: `npm --prefix website ci --no-audit --no-fund` and `npm --prefix website run build`: exit 0 for each; `[SUCCESS] Generated static files in "build".`
+- On `10b7519`, through the shared slot script: `./devctl check`: exit 0; `format`, `lint`, `map`, `exceptions`, `file-size`, `kit`, `types`, `contracts`, `dead-code`, `tests`, `audit`, `secrets`, `workflows`, `diff`, `vendored`, `distribution` and `python-3.12` passed, and `evidence` was not applicable because the run was outside a pull request. The `diff` step printed `diff cap: 0 of 1,500 counted lines`.
+- On `2cea0b0`: `uv run rapid-ship status --strict`: exit 0; `120 managed files unchanged.` `./devctl check --tier fast`: exit 0; `format`, `lint`, `map`, `exceptions`, `file-size`, `kit` and `vendored` passed. `git diff --check 7a2cc3f 2cea0b0`: exit 0.
+- On `2cea0b0`, through the shared slot script, the site build again: exit 0 for each of the two commands; `[SUCCESS] Generated static files in "build".`
+- On `2cea0b0`: the `gitleaks git` command of the `secrets` step, run by hand over `7a2cc3f..HEAD` with gitleaks 8.30.1: exit 0; `4 commits scanned` and `no leaks found`.
+- The `diff` step's `counted_lines` against `7a2cc3f`, run alone on `2cea0b0` with that tree's devctl: 0; the step printed `diff cap: 0 of 1,500 counted lines`.
+- The private identifier screen of the lines that `7a2cc3f..2cea0b0` adds and of the messages of its commits, run on CPython 3.15.2: no match in 34 added lines and 4 commit messages.
+
+The full check was not run again after `10b7519`. `2cea0b0` changes ARCHITECTURE.md and this plan only. Of the files that name ARCHITECTURE.md, only `check/map.py` reads this repository's own copy, in the `map` step that the fast tier reran on `2cea0b0`; the tests write fixture copies or read the template seeds, and the lock, `kit.toml` and the docs workflow only list it. No `.py`, `.toml`, `.json`, `.yml` or `.sh` file names this plan or Spec 3.
+
+Each item of the list, with where it stood on `7a2cc3f` and what the pass did:
+
+| Item | Where | Verdict |
+| --- | --- | --- |
+| Spec 3's Status line | Spec 3, line 3 | changed |
+| The content check's budget, its unit and its unknown items; the partial clone | Spec 3, lines 30 and 94 | changed |
+| Concurrency: "A run never cancels another" | Spec 3, line 338 | changed; a run that waits in the group is written as a limit |
+| The issue body: "the report's JSON in an HTML comment" | Spec 3, line 345 | changed |
+| Section 10, step 1: the shallow-clone stop | Spec 3, line 482 | changed |
+| Section 10, step 2: the first pass's start, its listing, the empty-listing stop, the limit of the date-based start and a PR on a second parent | Spec 3, line 483 | changed |
+| Section 10, step 4: incident records start at `window.since`; three reasons for no entry | Spec 3, line 485 | changed |
+| Section 10, step 8: "the incident records that name no cause" | Spec 3, line 489 | deferred: the line is edited by another pull request; to be changed after that one lands |
+| Section 11, the `closed_unmerged` row | Spec 3, line 560 | changed |
+| Section 17 | Spec 3, lines 679 to 685 | not done: it waits for the last Spec 3 PR |
+| The index's Spec 3 text | plan index, lines 659 and 663 | changed |
+| Task 11's document list, which names no root guide | this plan, lines 815 and 906 | not done: left to PR 3.7b |
+| Task 12's text: the two stops | this plan, line 919 | changed |
+| The 3.5a record: base, commit, managed files, counted lines | this plan, line 1160 | changed: a paragraph for `17dab13`; the 112 managed files and 1,448 counted lines hold, and the base is `66fbf1a` |
+| The 3.5a record: the check "reads both" promisor keys | this plan, line 1150 | changed |
+| The 3.5b record: RR-1, RR-2 and RR-3 | this plan, lines 1277, 1262 and 1233 | changed |
+| The 3.5b record: refreshed in #90 | this plan, lines 1233 to 1280 | true: `8adbe19` has 115 managed files and 1,046 counted lines, as the record says |
+| The 3.5c record: what Spec 3 never mentions; C6 | this plan, lines 1166 to 1229 | true: C6 and its reason are on line 1215, and Spec 3 names the budget since `b33e9e8` |
+| The 3.7a record: the refreshed head | this plan, line 1451 | changed |
+| The 3.7c record: the refresh onto `8adbe19`, the superseded figures | this plan, line 1477 | changed |
+| The 3.7c record: the first-run comment | this plan, line 1497 | changed |
+| The 3.7c record: "about 50" and "about a thousand" | this plan, line 1457 | changed: "about a thousand" is measured; "about 50" is on no line of `main` |
+| The 3.8 record: O6, O15 and the four fence boundaries | this plan, lines 1571, 1578 and 1537 | true |
+| The task counts | ARCHITECTURE.md, line 12, and the tools guide, line 22 | changed: the counts are gone |
+| "Not built yet" | the root guide, line 9 | changed |
+| The metrics bullet's last clause | the root guide, line 21 | not done: left to PR 3.7b |
+| The requirement sentence | ARCHITECTURE.md, line 259 | changed |
+| The Spec 3 bullet: what remains | ARCHITECTURE.md, line 249 | changed |
+| The paging of Closed unmerged | the tools guide, line 22 | changed |
+| The cut of an unknown value's reason | the tools guide, line 24 | changed |
+| A row for the skills' test file | the tests guide | changed |
+| O8: the form that steps 1 to 3 of `rs-garden` keep | ARCHITECTURE.md, line 53 | changed; `rapid_ship/templates/AGENTS.md`, line 6, is not an owned path: not done |
+| The prose cases of the skills' test pin phrases only | the tests guide | changed: the limit is in the tests guide's row for the skills' test file |
+| The Corrections row: a blobless and a treeless clone | the tests guide, line 37 | true |
+| The git floor of `./devctl doctor` | `doctor_local.py`, line 47 | not done: it is code; `MINIMUM_GIT` is `(2, 31)` where the suite needs 2.34 |
+| The commands of the getting-started page | `docs/getting-started.md`, lines 315 to 319 | not done: not Spec 3's |
+| `rs-garden`'s Scheduling section: the full history, a PR on a second parent | `rapid_ship/templates/common/.agents/skills/rs-garden/SKILL.md`, lines 255 to 261 | not done: a Protected Kit template |
+
+Measured on the commits that landed, each in a scratch clone that shares the object store, with the lock of that commit and the devctl of that tree. Each is one commit on its parent:
+
+| PR | Landed as | Parent | Managed files in the lock | `counted_lines` against the parent |
+| --- | --- | --- | --- | --- |
+| #86 (3.5a) | `17dab13` | `66fbf1a` | 112 | 1,448 |
+| #88 (3.7a) | `177e6cc` | `2b668ba` | 113 | 1,402 |
+| #90 (3.5b) | `8adbe19` | `bcab944` | 115 | 1,046 |
+| #91 (3.7c) | `cb208f2` | `8adbe19` | 115 | 341 |
+
+On `cb208f2`, `pytest --collect-only` finds 4,397 tests, mypy checks 224 source files and the post module has 54 tests. The managed files are counted as the lock's `kind = "managed"` entries, which equal the 120 that `status --strict` reports on `7a2cc3f`. #89 changed two lines of the root guide only, so the parent of #90 is `bcab944` where its record names the review base `177e6cc`.
+
+Limits that the pass reproduced, in scratch repositories and a scratch export:
+
+- A PR on a second parent. In a history whose tip is the merge of a diverged local branch, with two PR commits on its second parent, `git log --first-parent --format=%s "$THROUGH..$TIP"`, the listing of step 3, shows the merge and the local commit and neither PR, and `git log --no-merges` over the same range shows both.
+- The date-based start. With `$SINCE` at `2026-11-07T00:00:00Z`, the one of step 2's worked example, a history whose oldest PR commit is dated `2026-11-06T23:59:59Z` gives a listing of step 2 that holds the later PR alone, so `$THROUGH` is the oldest PR's commit and step 3 reads no PR from it back. With that commit dated `2026-11-07T00:00:00Z`, the listing holds it.
+- The prose cases. Three changes of `rs-garden` in a scratch export keep `tests/test_kit_garden_and_preflight.py` passing, with every test of the file passing each time: step 1 tells the agent to run `git fetch --unshallow` and go on; step 1 drops the owner's fetch; step 2 goes on with `$TIP` as `$THROUGH` after an empty listing. Each keeps the phrases that the tests pin.
+- The first-run comment. With the post code of `cb208f2`, a Corrections metric with a threshold gives a status-change line when its status is unknown or breached, and none when it is ok or has no threshold.
+- The old body. With the body builder of `177e6cc`, a restored file adds the length of its path plus 16 characters to the issue body from the second file on, so a counted partial revert with no section passed 65,536 characters at 1,533 restored files with paths of 26 characters and at 1,150 with paths of 40.
+
+Decisions to review:
+
+- ARCHITECTURE.md and the tools guide lose their task counts instead of gaining new ones, because the counts of Tasks 5 to 9 went stale with PRs 3.7a and 3.8, which built Tasks 10 to 13. What remains is named once, in ARCHITECTURE.md's Spec 3 bullet.
+- Spec 3's section 8 says that GitHub "may still cancel" a run that waits in the group, and that no trial has observed it. The guides say only that the group never cancels a run in progress, and no run of the pass shows what GitHub does with a run that waits.
+- The 3.7c record's paragraph on the refresh onto `8adbe19` gives what `main` shows, the parent, the counts and the figures that supersede the ones at `61897b2`. The conflicts of that refresh are not on `main`.
+
+Left to other pull requests:
+
+- PR 3.7b has to change every statement that says this repository has not opted in to the Action: the root guide's metrics bullet, `.github/AGENTS.md`, line 5, and ARCHITECTURE.md, lines 14 and 146. It also has to name the root guide in Task 11's document list, and take the mention of PR 3.7b as unbuilt out of Spec 3's Status line, the root guide's Spec 3 bullet, ARCHITECTURE.md's Spec 3 bullet and the index's State line, all of which the documents pass wrote.
+- Step 8 of Spec 3's section 10 still says "the incident records that name no cause". The pull request that edits sections 9 and 10 changes that line, and step 8 of `rs-garden` lists each record that got no entry, with its reason.
+- One edit of a Protected Kit template is open, in `rs-garden`'s Scheduling section: a scheduled pass needs the full history, so a shallow checkout stops every pass at step 1, and the remedy that step names, `git fetch --unshallow`, does not apply to a GitHub Action, which sets `fetch-depth: 0` instead, as `rapid-ship-metrics.yml` does; and a PR that was merged on a second parent is never read. The edit needs `uv run rapid-ship sync --in-place`, the guardrail test, the Kit tests and a whole-suite run. The documents pass edits no Kit template.
+- `rapid_ship/templates/AGENTS.md`, line 6, describes the same test as ARCHITECTURE.md, line 53, and needs the same sentence on the form of steps 1 to 3.
+
+Not covered: whether any page or guide beyond the items matches the code, because no page prose was compared with the code beyond the items; how GitHub treats a run that waits in a concurrency group and how it dates a merge that is pushed later, which no run of the pass read, so Spec 3 states both as limits; the tests, the mypy files and the whole-suite passes of `17dab13` and `177e6cc`, which were not measured again; the conflicts that the refresh of PR 3.7c onto `8adbe19` resolved, which a squash merge keeps off `main`; and the hosted checks, the independent review and the Reviewer App's approval of the pull request.
+
+Pending: the Spec 3 pages, the trial record and Task 15's integration tests.
