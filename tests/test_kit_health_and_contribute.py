@@ -123,3 +123,53 @@ def test_shared_audit_covers_golden_path_drift() -> None:
     assert "docs/golden-paths/" in audit
     assert "merged code" in audit
     assert "golden path" in audit
+
+
+def test_proposed_task_requires_a_run_that_fails_on_the_original_and_passes_on_the_fix() -> None:
+    path = SKILLS / "rs-health/references/proposed-task.md"
+    text = " ".join(path.read_text().lower().split())
+    for phrase in (
+        "original form",
+        "the commit before the fix, or a fixture copied from it",
+        "fails there",
+        "passes on the fix",
+        "evidence section",
+        "only in the pull request that shows that run",
+        "adds or changes a check or a test",
+        "proves a safe interface bans the misuse",
+        "no such run",
+    ):
+        assert phrase in text, phrase
+
+
+def test_shared_audit_proposes_tasks_for_workarounds_stale_rules_and_unlinked_markdown() -> None:
+    audit = (SKILLS / "rs-health/references/audit.md").read_text()
+    sections = {
+        part.split("\n", 1)[0]: " ".join(part.lower().split()) for part in audit.split("\n## ")[1:]
+    }
+    items = {
+        "Rung 1": (
+            "same workaround in more than one place",
+            "reads it as the pattern",
+            "removes the cause once, for every copy",
+        ),
+        "Rung 2": (
+            "advisory rule whose mistake can no longer happen",
+            "a safe interface or a check now prevents it",
+            "propose a task that deletes the rule",
+        ),
+        "Rung 3": (
+            "comment that justifies a workaround or a quick fix",
+            "fixes the root cause",
+            "verified reason",
+            "tracked removal condition",
+            "markdown that no guide links to",
+            "markdown added in the range",
+            "folds it into an existing document",
+            "leave out what the kit already indexes",
+            "corrections ledger entries, which `docs/corrections/readme.md` defines",
+        ),
+    }
+    for rung, phrases in items.items():
+        for phrase in phrases:
+            assert phrase in sections[rung], (rung, phrase)

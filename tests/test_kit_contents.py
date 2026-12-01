@@ -734,6 +734,19 @@ def test_the_ledger_readme_names_every_field_and_status() -> None:
         assert name in readme
 
 
+def test_the_ledger_readme_requires_the_failing_run_in_the_evidence_section() -> None:
+    readme = text("agnostic", "docs/corrections/README.md")
+    section = readme.split("## Writing and approval\n", 1)[1].split("\n## ", 1)[0]
+    landing = section.split("The PR landing a prevention", 1)[1].split("The owner may", 1)[0]
+    for phrase in (
+        "Evidence section",
+        "fails on the corrected code's original form",
+        "passes on the fix",
+        "has no such run",
+    ):
+        assert phrase in " ".join(landing.split()), phrase
+
+
 @pytest.mark.parametrize("stack", STACKS)
 def test_root_guide_says_where_terms_and_decisions_go(stack: StackName) -> None:
     section = (
