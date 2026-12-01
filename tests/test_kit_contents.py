@@ -742,7 +742,7 @@ def test_the_ledger_readme_requires_the_failing_run_in_the_evidence_section() ->
         "Evidence section",
         "fails on the corrected code's original form",
         "passes on the fix",
-        "has no such run",
+        "has no such run, and its task says so",
     ):
         assert phrase in " ".join(landing.split()), phrase
 

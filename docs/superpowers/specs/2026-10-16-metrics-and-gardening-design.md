@@ -506,7 +506,7 @@ A **doc-only fix** changes prose in `README.md`, `ARCHITECTURE.md`, an AGENTS.md
 | A comment in code changed in the range that justifies a workaround or a quick fix | Proposed task |
 | The same workaround in more than one place, such as a sleep, a timer or a broad retry that dodges an ordering problem, with a copy in code changed in the range | Proposed task |
 | An advisory Rule whose mistake can no longer happen, because a safe interface or a check now prevents it | Proposed task to delete the Rule |
-| Markdown added in the range that no guide links to (a guide links a file when it links the file or a directory that holds it, or when a document that it links does; any chain of links counts), except what the Kit already indexes, such as Corrections ledger entries, and except Markdown inside a skill directory and a `CLAUDE.md` that only imports the guide beside it | Proposed task |
+| Markdown added in the range that no guide links to (a guide links a file when the guide links the file or the directory that directly holds the file, or links a document that links the file in the same way; any chain of links counts), except what the Kit already indexes, such as Corrections ledger entries, and except Markdown inside a skill directory and a `CLAUDE.md` that is a symlink to the guide beside it or only imports or links to that guide | Proposed task |
 
 `devctl check` already fails on broken AGENTS.md links, exception entries that match no suppression, Pattern references that do not resolve, and code or declared dependencies that nothing uses. CI keeps those at zero on the default branch, so the audit does not repeat them.
 

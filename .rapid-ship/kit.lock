@@ -64,12 +64,12 @@ sha256 = "3adeadcdeb4be4a6a0101ed483d8d8406baa7593514d9301834493dc8a5b8fc1"
 [[file]]
 path = ".agents/skills/rs-health/references/audit.md"
 kind = "managed"
-sha256 = "cf29ebe193277ff52725e4726df1e756a7e5c6ee179f1b13913aa786c9ea84a9"
+sha256 = "fe3109d50d4ba409d44e1b2d082aff2d8e427aa2041e70af7cc10824cda0bf6d"
 
 [[file]]
 path = ".agents/skills/rs-health/references/proposed-task.md"
 kind = "managed"
-sha256 = "9c9da16a8bbca89b469badebae1ec0e4e12dc4ca4052fa1809732fdc476ad87b"
+sha256 = "d8bb3cc162e32d23dbd477fa5359c3642cad19da50c60547be2c41746fae7b94"
 
 [[file]]
 path = ".agents/skills/rs-ponytail/PONYTAIL-LICENSE.txt"
