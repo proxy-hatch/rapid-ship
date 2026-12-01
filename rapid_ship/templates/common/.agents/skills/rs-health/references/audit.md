@@ -8,7 +8,7 @@ Find recurring tasks done several ways; propose a Pattern, reference implementat
 
 Apply the base rule to changed code: fail fast and gracefully, and never hide or obscure an error. Find dropped or broad catches that continue, failures turned into defaults or success, retries or fallbacks hiding persistent failure, and messages losing causes or useful fixes.
 
-Find the same workaround in more than one place, such as a sleep, a timer or a broad retry that dodges an ordering problem. Each copy makes the next more likely, because the next agent reads it as the pattern. Propose one task that removes the cause once, for every copy. In a gardening pass, search the whole repository for the other copies of a workaround that a changed file holds.
+Find the same workaround in more than one place, such as a sleep, a timer or a broad retry that dodges an ordering problem. Each copy makes the next more likely, because the next agent reads it as the accepted way. Propose one task that removes the cause once, for every copy. In a gardening pass, search the whole repository for the other copies of a workaround that a changed file holds.
 
 ## Rung 2
 
@@ -20,7 +20,7 @@ Find golden paths in `docs/golden-paths/` that no longer match merged code. At a
 
 Find a comment that justifies a workaround or a quick fix. Propose a task that fixes the root cause. If the workaround is necessary, the task gives it a verified reason and validation. If it is temporary, the task also gives it a tracked removal condition. The root guide's advisory Rules on workarounds ask for this.
 
-Find tracked Markdown that no guide links to; in a gardening pass, check the Markdown added in the range. A guide is an `AGENTS.md` file, as the `map` step counts it. Propose a task that links the file from the guide that owns it, folds it into an existing document, or deletes it. Leave out what the Kit already indexes: Corrections ledger entries, which `docs/corrections/README.md` defines; Pattern files and golden paths, which the README in their directory defines; and skill files, which the `map` step checks.
+Find tracked Markdown that no guide links to; in a gardening pass, check the Markdown added in the range. A guide is an `AGENTS.md` file, as the `map` step counts it. A guide links a file when it links the file or a directory that holds it, or when a document that it links does. Any chain of links counts. Propose a task that links the file from the guide that owns it, folds it into an existing document, or deletes it. Leave out what the Kit already indexes: Corrections ledger entries, which `docs/corrections/README.md` defines; and Pattern files and golden paths, which the README in their directory defines. Leave out Markdown inside a skill directory, because a Harness reaches a skill through its `SKILL.md`, not through a guide. Leave out a `CLAUDE.md` that only imports the guide beside it.
 
 ## Rung 4 and reviews
 

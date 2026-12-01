@@ -64,12 +64,12 @@ sha256 = "3adeadcdeb4be4a6a0101ed483d8d8406baa7593514d9301834493dc8a5b8fc1"
 [[file]]
 path = ".agents/skills/rs-health/references/audit.md"
 kind = "managed"
-sha256 = "85977911118544bb788c63aa29399b797250ddb4377591486fd2dcad14d44c7b"
+sha256 = "cf29ebe193277ff52725e4726df1e756a7e5c6ee179f1b13913aa786c9ea84a9"
 
 [[file]]
 path = ".agents/skills/rs-health/references/proposed-task.md"
 kind = "managed"
-sha256 = "64cef7b7e4da486e627d7c7a353f74396b02a9773648602886e09123a4bf4389"
+sha256 = "9c9da16a8bbca89b469badebae1ec0e4e12dc4ca4052fa1809732fdc476ad87b"
 
 [[file]]
 path = ".agents/skills/rs-ponytail/PONYTAIL-LICENSE.txt"
@@ -294,7 +294,7 @@ template_sha256 = "7177ba0c06958b8361b5a2d500fc26bdd0425d54abc33519399eecc567490
 [[file]]
 path = "docs/corrections/README.md"
 kind = "seeded"
-template_sha256 = "2afbab22b2ebd6cfbdeec8e38dfb06d4a6c978d9c19e69b9c8a2c6b3c738779c"
+template_sha256 = "52a1ca0872fcb787a24dc5de1da826a96814e077a315f8173e2eaefc78e1fcb6"
 
 [[file]]
 path = "docs/features/README.md"
