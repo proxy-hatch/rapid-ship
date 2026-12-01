@@ -734,6 +734,47 @@ def test_the_ledger_readme_names_every_field_and_status() -> None:
         assert name in readme
 
 
+def test_the_ledger_readme_requires_the_failing_run_in_the_evidence_section() -> None:
+    readme = text("agnostic", "docs/corrections/README.md")
+    section = readme.split("## Writing and approval\n", 1)[1].split("\n## ", 1)[0]
+    landing = section.split("The PR landing a prevention", 1)[1].split("The owner may", 1)[0]
+    for phrase in (
+        "Evidence section",
+        "fails on the corrected code's original form",
+        "passes on the fix",
+        "adds or changes no check or test",
+        "has no such run, and its task says so",
+    ):
+        assert phrase in " ".join(landing.split()), phrase
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "the original form is the commit before the fix, or a fixture copied from it",
+        "when no commit holds the mistake",
+        "the original form is a fixture that reproduces the mistake as the entry describes it",
+    ],
+)
+def test_the_ledger_readme_defines_the_original_form(phrase: str) -> None:
+    readme = " ".join(text("agnostic", "docs/corrections/README.md").lower().split())
+    assert phrase in readme
+
+
+def test_the_original_form_means_the_same_in_the_ledger_readme_and_the_proposed_task() -> None:
+    for path in (
+        "docs/corrections/README.md",
+        ".agents/skills/rs-health/references/proposed-task.md",
+    ):
+        words = " ".join(text("agnostic", path).lower().split())
+        for phrase in (
+            "the commit before the fix, or a fixture copied from it",
+            "no commit holds the mistake",
+            "a fixture that reproduces the mistake as the entry describes it",
+        ):
+            assert phrase in words, (path, phrase)
+
+
 @pytest.mark.parametrize("stack", STACKS)
 def test_root_guide_says_where_terms_and_decisions_go(stack: StackName) -> None:
     section = (

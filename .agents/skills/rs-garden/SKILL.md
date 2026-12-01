@@ -183,7 +183,7 @@ Done when each repeat is listed.
 
 Propose one task for each repeat, and for each severe first Correction. A Correction is severe when it risks data loss, exposure or a security hole, or when it came from an incident. Propose each task on the rung that fits: a safe interface for structural misuse, a check for local or stylistic problems, or both. Propose a skill or an advisory Rule only when neither can carry the fix. For a prevention that did not hold, propose a task that moves the fix to a rung that can hold it.
 
-A task follows the task shape in `.agents/skills/rs-health/references/proposed-task.md`: one PR within the diff cap, with acceptance criteria, a test plan and the tasks it waits on. It names the prevention and its rung, and links the entries it would prevent. Its acceptance criteria include setting those entries to `implemented`, with `prevented_by`. That change is Protected, so the owner signs it off.
+A task follows the task shape in `.agents/skills/rs-health/references/proposed-task.md`: one PR within the diff cap, with acceptance criteria, a test plan and the tasks it waits on. It names the prevention and its rung, and links the entries it would prevent. Its acceptance criteria include setting those entries to `implemented`, with `prevented_by`. That change is Protected, so the owner signs it off. The acceptance criteria also include the run that shows the prevention catches the mistake. In that run, the new or changed check or test fails on the corrected code's original form and passes on the fix. `.agents/skills/rs-health/references/proposed-task.md` defines the run, and says which preventions have no such run.
 
 Create the tasks in the tracker that the Harness reaches. When it reaches more than one, use the one that the owner's request or the scheduler's prompt names. When it reaches none, or reaches several and nothing names one, leave the entries `open` and put each task draft in the PR body. Before creating a task, search the tracker for an open task of the same category, and reuse it when one exists. For GitHub issues, write the task to `garden-task.md`, then run:
 
@@ -224,7 +224,7 @@ Write the PR body to `garden-pr.md` as `rs-pr` lays it out. It states:
 - the drift, with where each item went, and each prevention that did not hold;
 - each incident record that got no entry, with its reason, and each interval that no run read;
 - each Protected fix deferred as a task, and each task draft when the Harness reaches no tracker;
-- the entries that look ready for the owner's sign-off.
+- the entries that look ready for the owner's sign-off. An entry whose prevention has landed looks ready only when the PR that landed it shows the run in its Evidence section, or its task says that the prevention has no such run. `.agents/skills/rs-health/references/proposed-task.md` defines the run.
 
 It ends with an `## Evidence` section that lists `./devctl check --tier fast` with its exit code and summary line, and a `Not covered:` line.
 
@@ -257,5 +257,7 @@ Report to whoever ran the pass: the PR, the tasks proposed and anything skipped 
 rapid-ship advises running this pass on a schedule, at least weekly, and once before each Pre-flight. The owner chooses the scheduler: any scheduler that can start a Harness with no person present will do. Its prompt names this skill, which is user-invoked.
 
 A pass that no one watches cannot answer a prompt. The Harness must therefore allow in advance what the pass needs: git commits and pushes, `gh` reads, opening the PR and writing to the tracker.
+
+A scheduled checkout must hold the full history, because step 1 stops every pass in a shallow clone. In a GitHub Action, set `fetch-depth: 0` on the checkout step: the `git fetch --unshallow` that the stop names is for a clone that the owner holds. Step 3 lists first-parent commits, where GitHub puts a squash or merge commit. Step 3 therefore never reads a PR that joined `$DEFAULT` only through the second parent of another merge, whatever the PR's date. One example is a local merge that pulls a branch of PR merges into `$DEFAULT`.
 
 One option carries a warning. A Harness's own GitHub Action on a `schedule` needs a model credential stored as a repository secret. A branch pushed to the same repository can edit a workflow and read that secret, so treat the option as a short-term workaround. It has two more limits. A PR opened with `GITHUB_TOKEN` starts no workflow, so `devctl check` does not run on the pass PR. The Apps' private keys stay in the owner's Keychain, so the pass cannot act as the Worker App.
