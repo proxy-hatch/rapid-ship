@@ -137,6 +137,7 @@ def test_proposed_task_requires_a_run_that_fails_on_the_original_and_passes_on_t
         "only in the pull request that shows that run",
         "adds or changes a check or a test",
         "proves a safe interface bans the misuse",
+        "adds or changes neither a check nor a test",
         "no such run",
     ):
         assert phrase in text, phrase

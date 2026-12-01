@@ -458,6 +458,28 @@ def test_rs_garden_names_its_inputs_and_outputs() -> None:
         assert product not in text
 
 
+@pytest.mark.parametrize(
+    ("step", "phrase"),
+    [
+        ("6", "also include the run that shows the prevention catches the mistake"),
+        ("6", "fails on the corrected code's original form and passes on the fix"),
+        ("8", "looks ready only when the PR that landed it shows the run in its Evidence section"),
+        ("8", "or its task says that the prevention has no such run"),
+        ("8", f"`{TASK_SHAPE}` defines the run"),
+    ],
+)
+def test_rs_garden_puts_the_prevention_run_in_a_task_and_ties_the_sign_off_of_an_entry_to_it(
+    step: str, phrase: str
+) -> None:
+    assert phrase in " ".join(_step(GARDEN, step).split())
+
+
+@pytest.mark.parametrize("phrase", ["fetch-depth: 0", "second parent"])
+def test_rs_garden_tells_a_scheduled_pass_what_its_checkout_must_hold(phrase: str) -> None:
+    scheduling = GARDEN.read_text().split("\n## Scheduling\n", 1)[1].split("\n## ", 1)[0]
+    assert phrase in " ".join(scheduling.split())
+
+
 def test_rs_garden_proposes_golden_paths_and_defers_protected_fixes() -> None:
     text = GARDEN.read_text()
     assert "kind of feature that `docs/golden-paths/` lacks" in text
