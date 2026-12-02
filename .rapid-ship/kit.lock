@@ -267,6 +267,11 @@ kind = "managed"
 sha256 = "27875f67f533e9825c7b0e90643e485a802971db0cde161823362f2a3da6bcd7"
 
 [[file]]
+path = ".github/workflows/rapid-ship-metrics.yml"
+kind = "managed"
+sha256 = "041c4f1a419d8d03b10eb016b4f88a5e1170f3df7c9c6a0e3a3c0509c96ee812"
+
+[[file]]
 path = ".rapid-ship/exceptions.toml"
 kind = "seeded"
 template_sha256 = "a1b9065a1fb561fee1e92ac61c825bbe0259931baf360fa9f3c9d03436c8ecb7"
