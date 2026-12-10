@@ -35,7 +35,7 @@ The command needs `origin/<default branch>` in the clone, because it never fetch
 ## Options
 
 - `--window <n>`: count the last `n` merged PRs, an integer of at least 1. The default is `window` in [`.rapid-ship/metrics.toml`](metrics-toml.md#top-level-keys).
-- `--json`: print the report as JSON. It cannot combine with `--post`.
+- `--json`: print the report as JSON.
 - `--post`: post the report as the scheduled Action does. It needs `GITHUB_ACTIONS=true` and `GH_TOKEN`.
 
 The parser refuses a bad option with exit 2. Its message follows the usage line:
@@ -64,7 +64,7 @@ A PR is not gardened until `through` in `docs/corrections/last-pass.toml` reache
 
 ## Status of a Suggested threshold
 
-A threshold is an upper limit. `value` is the known count. `unknown` counts the parts devctl could not read.
+`value` is the known count. `unknown` counts the parts devctl could not read.
 
 - `breached`: `value` is above the limit.
 - `ok`: `value + unknown` is within the limit, and the count is complete.
@@ -79,12 +79,12 @@ A threshold is an upper limit. `value` is the known count. `unknown` counts the 
 The report holds a title line, a context line, a table, the Corrections note, any notes and a totals line. The table's columns are `metric`, `population`, `value`, `suggested` and `status`.
 
 - The context line reads `Agent identity: on.` or `off.`, then the window line.
-- A full window: `Window: the last 30 merged agent PRs, #3 to #26, merged since 2026-12-10.`
+- A full window: `Window: the last <size> merged agent PRs, #<oldest> to #<newest>, merged since <date>.` No recorded report had one.
 - A short window reads `20 of 30` instead of `the last 30`. Without Agent identity, `PRs` replaces `agent PRs`.
 - An empty window: `Window: no merged agent PRs yet.` No window: `Window: unavailable.`, when the allowance ran out first.
 - The totals line counts the statuses `breached` and `unknown`.
 - The `suggested` column reads `<= <limit>`, written as `metrics.toml` writes the number, or `-`.
-- The `value` column shows the count, then `, <n> unknown` for unknown parts. A wholly unknown metric reads `unknown: <reason>`, cut to 500 characters.
+- The `value` column shows the count, then `, <n> unknown` for unknown parts. A wholly unknown metric reads `unknown: <reason>`, cut after 500 characters and ended with `...`.
 - `revisions` adds `per PR`. `reverts` and `closed_unmerged` list the counted PRs. A partial revert reads `#6 in part: 1 section` or `#5 in part: 1 file`.
 - `corrections` adds the rungs that hold entries, then `<n> repeats` and `<n> PRs not gardened`.
 
@@ -171,7 +171,7 @@ A wholly unknown metric has a `reason`. An unknown part has an item `detail`.
 
 1. It appends the Markdown report to the job summary when `GITHUB_STEP_SUMMARY` is set.
 2. It replaces the issue's body, or opens an issue titled `rapid-ship metrics`.
-3. It comments `Suggested threshold status changed:` and lists each changed status as `- <id>: <previous or none> -> <status> (<value>, at most <limit>)`. A new issue lists only `breached` and `unknown`.
+3. When a status changed, it comments `Suggested threshold status changed:` and lists each as `- <id>: <previous or none> -> <status> (<value>, at most <limit>)`. A new issue lists only `breached` and `unknown`.
 4. It prints the issue's URL, then a line for each changed status, and exits 0.
 
 devctl never retries a write. These messages exit 2:
