@@ -168,4 +168,4 @@ Recorded with Kit 0.2.0 on 2026-12-10.
 - [Corrections and gardening](../concepts/corrections-and-gardening.md) explains the ledger, the rungs and the pass.
 - [Corrections ledger](../reference/corrections-ledger.md) lists the entry format, the statuses and the Protected changes.
 - [Read your metrics](read-your-metrics.md) shows the `corrections` row that a pass fills.
-- Prepare for Flight reviews the gaps before you widen the Mode.
+- [Prepare for Flight](prepare-for-flight.md) reviews the gaps before you widen the Mode.

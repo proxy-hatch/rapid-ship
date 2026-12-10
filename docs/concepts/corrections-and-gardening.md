@@ -49,7 +49,7 @@ A pass never merges and never pushes to the default branch. It changes a Protect
 
 ### An unattended pass needs allow rules
 
-The one unattended pass, `claude -p` in Claude Code 2.1.341, could not start. With no allow rules, it was refused five read-only `Bash` commands at step 1, four of which step 1 prints. It exited 0 and opened no PR, branch, issue or comment ([G14](../trials/2026-12-10-metrics-and-gardening.md#g14-the-unattended-claude--p-pass-could-not-start-with-no-allow-rules)). A refused pass exits 0 and opens nothing, so the owner of a scheduler looks for the pass PR. Not covered: an unattended pass's deferral of a Protected fix.
+[The one unattended pass](../guides/run-a-gardening-pass.md#6-run-the-pass-unattended), `claude -p` in Claude Code 2.1.341, could not start. With no allow rules, it was refused five read-only `Bash` commands at step 1, four of which step 1 prints. It exited 0 and opened no PR, branch, issue or comment ([G14](../trials/2026-12-10-metrics-and-gardening.md#g14-the-unattended-claude--p-pass-could-not-start-with-no-allow-rules)). A refused pass exits 0 and opens nothing, so the owner of a scheduler looks for the pass PR. Not covered: an unattended pass's deferral of a Protected fix.
 
 The skill says that a pass no one watches cannot answer a prompt, so the Harness must allow in advance what the pass needs. The Kit's seeded Claude Code settings hold hooks and no allow rules. The metrics trial observed the refusals and did not test their cause. The [TypeScript trial](../trials/2026-12-10-typescript-and-stacks.md#findings) of the same day read in Claude Code's documentation that a sandboxed command goes through the permission flow. It did not test that cause. An allow rule for each command made its sandboxed headless Session pass.
 
@@ -70,4 +70,4 @@ Recorded with Kit 0.2.0 on 2026-12-10.
 
 - [Corrections ledger](../reference/corrections-ledger.md) lists the entry format, the statuses and the Protected changes.
 - [Metrics](metrics.md) explains the `corrections` row.
-- The guide "Run a gardening pass" shows how to run a pass and review its PR.
+- The guide [Run a gardening pass](../guides/run-a-gardening-pass.md) shows how to run a pass and review its PR.

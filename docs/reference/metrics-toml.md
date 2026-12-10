@@ -7,9 +7,9 @@ status_detail: Spec 3
 
 # metrics.toml
 
-`.rapid-ship/metrics.toml` holds the Suggested thresholds and the project-defined metrics that [`./devctl metrics`](devctl-metrics.md) reports ([Spec 3, section 6](../superpowers/specs/2026-10-16-metrics-and-gardening-design.md#6-settings-rapid-shipmetricstoml)).
+`.rapid-ship/metrics.toml` holds [the Suggested thresholds](../concepts/metrics.md#how-to-read-a-row) and the project-defined metrics that [`./devctl metrics`](devctl-metrics.md) reports ([Spec 3, section 6](../superpowers/specs/2026-10-16-metrics-and-gardening-design.md#6-settings-rapid-shipmetricstoml)).
 
-`rapid-ship init` seeds the file. `rapid-ship sync` adds it to a project that predates it, and never edits an existing copy. The file is in the Protected set, so the owner approves each change. In Walk, CODEOWNERS names the owner for every path. In Flight, CODEOWNERS names only the Protected set, which lists `/.rapid-ship/`.
+`rapid-ship init` seeds the file. `rapid-ship sync` adds it to a project that predates it, and never edits an existing copy. The file is in the Protected set, so the owner approves each change. In Walk, CODEOWNERS names the owner for every path. In [Flight](../guides/prepare-for-flight.md), CODEOWNERS names only the Protected set, which lists `/.rapid-ship/`.
 
 `./devctl metrics` reads the copy in the working tree. The scheduled metrics Action reads the default branch's copy.
 
@@ -62,11 +62,11 @@ Any other key is an error. `./devctl metrics --window <n>` replaces `window` for
 
 ## Thresholds
 
-A key is the `id` of a basic metric, of a `[[metric]]` table, or of a metric that `devctl_project.metrics()` returns. The basic ids are `revisions`, `reverts`, `red_merges`, `closed_unmerged` and `corrections`.
+A key is the `id` of a basic metric, of a `[[metric]]` table, or of a metric that `devctl_project.metrics()` returns. The basic ids are `revisions`, `reverts`, `red_merges`, `closed_unmerged` and [`corrections`](corrections-ledger.md#what-the-corrections-metric-counts).
 
 A value is a TOML integer or float of at least 0. A boolean and `nan` are refused.
 
-A threshold is an upper limit: a value above it reads `breached`. [Status of a Suggested threshold](devctl-metrics.md#status-of-a-suggested-threshold) lists the other statuses.
+A threshold is an upper limit: a value above it [reads `breached`](../guides/read-your-metrics.md#2-read-the-table). [Status of a Suggested threshold](devctl-metrics.md#status-of-a-suggested-threshold) lists the other statuses.
 
 Spec 3, section 6, lists four seeded limits: 1.0 Revisions per PR, 1 Revert, 1 red merge and 3 closed-unmerged PRs. It seeds none for `corrections` or for a project-defined metric. The seed matches that table. The code holds no copy of these numbers: the loader returns exactly the limits that the file sets. A project sets its own numbers: the scratch repository of the [2026-12-10 trial](../trials/2026-12-10-metrics-and-gardening.md#limits) set `closed_unmerged = 1`.
 
@@ -217,6 +217,26 @@ metrics.toml [[metric]] #<n>: label: required
 metrics.toml [[metric]] #<n>: environment: required
 ```
 
+`rapid-ship sync` adds the file only to a project whose `.rapid-ship/kit.lock` does not list it, and `rapid-ship init` lists it. If you delete your copy, these commands exit 0, 1 and 2, and the advice in the `missing` message does not restore it:
+
+**Terminal**
+
+```sh
+rapid-ship sync --in-place
+rapid-ship sync --in-place --revert .rapid-ship/metrics.toml
+./devctl metrics
+```
+
+Expected result:
+
+```text
+Kit is current; nothing to sync.
+rapid-ship: cannot revert .rapid-ship/metrics.toml: a seeded Kit file, which the project owns from the start
+devctl metrics: .rapid-ship/metrics.toml: missing; run rapid-ship sync to add it with the defaults
+```
+
+Restore the file from your Git history or from the seed on this page.
+
 A `devctl_project.metrics()` that raises or returns an invalid `Metric` also stops the report. [Errors](devctl-metrics.md#errors) lists those messages.
 
 ## A leftover `gate.toml`
@@ -238,3 +258,4 @@ Recorded with Kit 0.2.0 on 2026-12-10.
 - The recorded `/rs-preflight` review offered one settings change, a pull request to `metrics.toml` that sets `incident_issues = 0`. The agent that played the owner answered no, so no recorded run edits the file that way.
 - No recorded run has a leftover `gate.toml`.
 - The loader example ran offline in a scratch repository on 2026-12-10, not in the trial. The other messages come from the code, not from a run.
+- The deleted-seed example ran offline in a scratch Python repository, not in the trial, and no run restored the file.

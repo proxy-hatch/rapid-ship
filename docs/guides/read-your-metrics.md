@@ -260,5 +260,5 @@ Recorded with Kit 0.2.0 on 2026-12-10.
 - [devctl metrics](../reference/devctl-metrics.md) lists the options, JSON fields, errors and exit codes.
 - [metrics.toml](../reference/metrics-toml.md) lists every key and its validation rule.
 - [Metrics](../concepts/metrics.md) explains populations, windows and unknown values.
-- Run a gardening pass fills the `corrections` row.
-- Prepare for Flight reviews these metrics with your coding agent.
+- [Run a gardening pass](run-a-gardening-pass.md) fills the `corrections` row.
+- [Prepare for Flight](prepare-for-flight.md) reviews these metrics with your coding agent.

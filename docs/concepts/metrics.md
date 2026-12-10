@@ -54,7 +54,7 @@ A metric is a count over the window's PRs, the ledger or the repository. The bas
 
 ## How to read a row
 
-- **Population.** What the row counts. `agent PRs` are the merged PRs that the Worker App authored, and `all PRs` is every merged PR. `ledger` counts Corrections ledger entries, and `repository` counts events that belong to no PR.
+- **Population.** What the row counts. `agent PRs` are the merged PRs that the Worker App authored, and `all PRs` is every merged PR. `ledger` counts [Corrections](corrections-and-gardening.md#what-a-correction-is) ledger entries, and `repository` counts events that belong to no PR.
 - **Window.** The most recent `window` merged PRs of the population. `20 of 30` means devctl found 20 PRs where the window allows up to 30, because the history ended. Counting PRs, not weeks, judges a quiet month and a busy one on the same number of PRs.
 - **Suggested threshold.** An upper limit that the owner records for a metric. The `suggested` column shows it, such as `<= 1`, or `-` when there is none. A row is `breached` when the value is above the limit. It is `ok` when the value plus every unknown part stays within it, and `unknown` otherwise.
 - **Unknown is not zero.** A part that devctl cannot read stays unknown. The value ends with `, <n> unknown`, or the whole value reads `unknown: <reason>`. Before the first agent PR merged, every row of the [trial's report](../trials/2026-12-10-metrics-and-gardening.md#exercise-gate-and-empty-window) read `unknown: no merged agent PRs yet`, and the command exited 0. An unknown status never changes the exit code.
@@ -79,4 +79,5 @@ A metric is a count over the window's PRs, the ledger or the repository. The bas
 - [devctl metrics](../reference/devctl-metrics.md) lists the options, the report's fields, the exit codes and the errors.
 - [metrics.toml](../reference/metrics-toml.md) sets the window, the Suggested thresholds and the project-defined metrics.
 - [Corrections ledger](../reference/corrections-ledger.md) describes the entries that the `corrections` row counts.
-- The guide "Read your metrics" applies this page to your own project.
+- [Corrections and gardening](corrections-and-gardening.md) explains how agents record Corrections and how a gardening pass finds repeats.
+- The guide [Read your metrics](../guides/read-your-metrics.md) applies this page to your own project.

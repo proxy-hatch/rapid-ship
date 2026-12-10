@@ -9,7 +9,7 @@ status_detail: Spec 3
 
 The Corrections ledger is the directory `docs/corrections/`. It holds one Markdown file for each Correction, a `README.md` that states the format, and `last-pass.toml`, the gardening cursor ([Spec 3, section 9](../superpowers/specs/2026-10-16-metrics-and-gardening-design.md#9-the-corrections-ledger)).
 
-Agents write the entries: `rs-garden` from reviews and incident records, and an agent that the owner corrected in a Session. [`./devctl metrics`](devctl-metrics.md) counts them, so Corrections is an agent-reported metric. The Kit seeds the ledger's [README](https://github.com/proxy-hatch/rapid-ship/blob/main/docs/corrections/README.md), which states the format below.
+Agents write the entries: [`rs-garden`](../concepts/corrections-and-gardening.md) from reviews and incident records, and an agent that the owner corrected in a Session. [`./devctl metrics`](devctl-metrics.md) counts them, so Corrections is an agent-reported metric. The Kit seeds the ledger's [README](https://github.com/proxy-hatch/rapid-ship/blob/main/docs/corrections/README.md), which states the format below.
 
 ## An entry
 
@@ -54,7 +54,7 @@ Each item is a reference that resolves, or a repository path that git tracks. An
 | Status | Meaning | Who sets it |
 | --- | --- | --- |
 | `open` | Recorded; nothing decided yet | Whoever adds the entry |
-| `proposed` | A task in the tracker proposes a prevention | `rs-garden`, on a new entry or, as a Protected change, on an existing one |
+| `proposed` | A task in the tracker proposes a prevention | [`rs-garden`](../guides/run-a-gardening-pass.md), on a new entry or, as a Protected change, on an existing one |
 | `implemented` | A mechanism now prevents a repeat | The PR that lands the prevention, signed off by the owner |
 | `rejected` | The owner chose no prevention, or judged it no Correction | The owner |
 | `closed` | No prevention is needed any more | The owner, or a PR the owner signs off |

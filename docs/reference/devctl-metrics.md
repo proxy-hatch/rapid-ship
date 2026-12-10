@@ -7,7 +7,7 @@ status_detail: Spec 3
 
 # devctl metrics
 
-`./devctl metrics` prints the metrics of the last merged pull requests, and the status of each Suggested threshold. Only `--post`, inside GitHub Actions, writes ([Spec 3, section 1](../superpowers/specs/2026-10-16-metrics-and-gardening-design.md#1-scope-and-outcome)).
+`./devctl metrics` prints [the metrics](../concepts/metrics.md) of the last merged pull requests, and the status of each Suggested threshold. Only `--post`, inside GitHub Actions, writes ([Spec 3, section 1](../superpowers/specs/2026-10-16-metrics-and-gardening-design.md#1-scope-and-outcome)).
 
 ## Synopsis
 
@@ -30,11 +30,11 @@ options:
                    Actions
 ```
 
-The command needs `origin/<default branch>` in the clone, because it never fetches. It also needs `[github] repository` in `.rapid-ship/project.toml`, a valid `.rapid-ship/metrics.toml` and a signed-in `gh`. Agent identity is on when `project.toml` records both Apps.
+The command needs `origin/<default branch>` in the clone, because it never fetches. It also needs `[github] repository` in `.rapid-ship/project.toml`, a valid [`.rapid-ship/metrics.toml`](metrics-toml.md) and a signed-in `gh`. Agent identity is on when `project.toml` records both Apps.
 
 ## Options
 
-- `--window <n>`: count the last `n` merged PRs, an integer of at least 1. The default is `window` in `.rapid-ship/metrics.toml`.
+- `--window <n>`: count the last `n` merged PRs, an integer of at least 1. The default is `window` in [`.rapid-ship/metrics.toml`](metrics-toml.md#top-level-keys).
 - `--json`: print the report as JSON. It cannot combine with `--post`.
 - `--post`: post the report as the scheduled Action does. It needs `GITHUB_ACTIONS=true` and `GH_TOKEN`.
 
@@ -57,7 +57,7 @@ The parser refuses a bad option with exit 2. Its message follows the usage line:
 - `reverts`: PRs that a later commit reverted. A `This reverts commit <merge commit>` line, a later PR body line `Reverts <repository>#<n>`, or the content check finds them. A whole revert outranks a partial one.
 - `red_merges`: PRs whose merge commit's earliest `devctl-check.yml` push run failed or timed out on its first attempt.
 - `closed_unmerged`: PRs closed unmerged since the span began. With Agent identity, it counts the Worker App's PRs that neither App closed.
-- `corrections`: ledger entries dated on or after the span's first UTC day, with their rungs. Agents write them, so the count is a lower bound.
+- `corrections`: [ledger entries](corrections-ledger.md#what-the-corrections-metric-counts) dated on or after the span's first UTC day, with their rungs. Agents write them, so the count is a lower bound.
 - A project-defined metric counts what its `metrics.toml` source or `devctl_project.metrics()` finds in the span.
 
 A PR is not gardened until `through` in `docs/corrections/last-pass.toml` reaches its merge commit.
@@ -132,7 +132,7 @@ devctl prints `devctl metrics: <message>` to stderr and exits 2. A settings erro
 - `--post runs only in GitHub Actions with GH_TOKEN set; run ./devctl metrics without it to read the report`
 - `origin/<branch> is missing: run git fetch origin`
 - `.rapid-ship/metrics.toml: missing; run rapid-ship sync to add it with the defaults`
-- `metrics.toml: ...`, `metrics.toml [thresholds] ...` and `metrics.toml [[metric]] #<n>: ...`, which the `metrics.toml` reference lists.
+- `metrics.toml: ...`, `metrics.toml [thresholds] ...` and `metrics.toml [[metric]] #<n>: ...`, which [the `metrics.toml` reference](metrics-toml.md#errors) lists.
 - `devctl_project.metrics(): <problem>`, when the project's `metrics()` raised, returned no list or returned an invalid `Metric`.
 - `cannot run git: <error>` or `git <command>: <git's message>`
 - `GitHub refused <path> (HTTP <status>): <message>`, with `; check gh auth status` after a 401.
