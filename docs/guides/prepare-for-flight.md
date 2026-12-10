@@ -89,7 +89,7 @@ The skill stops at step 1 when devctl cannot read your settings, and it shows de
 
 The `[escalation]` keys `kinds` and `revision_rounds` were no longer accepted either. Neither review could run the metrics step in the working tree. Each used a doctor run in a temporary worktree of `origin/main`, with 19 ok, 1 missing and 0 unknown. They ended with seven gaps (with Agent identity) or eight (without it), and no verdict. Neither offered a settings PR.
 
-In the second review, the Session edited the `stack` line itself, with no ask, and stopped at `[escalation]`. The agent that played the owner restored the file. Migrate `.rapid-ship/project.toml` by hand with the message's fix, then run the review. No recorded run did this ([G15](../trials/2026-12-10-metrics-and-gardening.md#g15-a-repository-made-from-kit-020-cannot-run-the-new-devctl-until-its-settings-are-migrated-by-hand)).
+In the second review, the Session edited the `stack` line itself, with no ask, and stopped at `[escalation]`. The agent's note says that the clone's CODEOWNERS had its Protected paths commented out, so no Protected-path ask ran. The record did not check a second reason. While `devctl hook` cannot read the settings, it gives no ask before a Protected edit. In that clone, devctl could not read them before the edit. The agent that played the owner restored the file. Migrate `.rapid-ship/project.toml` by hand with the message's fix, then run the review. No recorded run did this ([G15](../trials/2026-12-10-metrics-and-gardening.md#g15-a-repository-made-from-kit-020-cannot-run-the-new-devctl-until-its-settings-are-migrated-by-hand)).
 
 ## What you have now
 
