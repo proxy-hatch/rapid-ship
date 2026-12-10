@@ -15,6 +15,9 @@ which builds `rapid-ship` 0.2.0 and the Kit 0.2.0. It used Node.js 24.19.0, npm 
 uv 0.13.6, git 2.54.0 (Apple Git-157), Python 3.15.2 and gitleaks 8.30.1 on macOS (aarch64).
 Claude Code was 2.1.325 for `prepare` and the first headless run, and 2.1.341 for the
 second; Homebrew updated it between the two runs.
+That commit is PR 6.3 before its merge with main `ab32f51`. At the head that PR 6.3
+publishes, the Kit's code is the same: under `rapid_ship/` and `tools/` only Markdown
+differs, namely main's skill and document templates and two guides.
 
 The seed uses the exact packages in the approved
 [plan's Tech Stack](../superpowers/plans/2026-10-26-typescript-and-stacks.md)
@@ -180,8 +183,10 @@ transcript. The two trial repositories are private, and this record names neithe
      applicable.
    - No result of the five commands was an error, and no tool result reported a sandbox
      violation. The Session also sent `./devctl --version; echo "exit=$?"`, which Claude
-     Code refused, because no allow rule covers its `echo` part. The Bash tool prints
-     no exit code for a call that succeeds, so each exit code is inferred as 0.
+     Code refused, because no allow rule covers its `echo` part. After the full check it
+     also ran `git status --short`, which Claude Code allowed without a rule as a read-only
+     command; it printed nothing. The Bash tool prints no exit code for a call that
+     succeeds, so each exit code is inferred as 0.
      The three commands that match no exclusion ran in the sandbox. The exclusions run
      `./devctl doctor --settings` and `gh auth status` outside it, but the transcript does
      not show where they ran.

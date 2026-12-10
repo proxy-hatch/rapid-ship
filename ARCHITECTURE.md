@@ -238,7 +238,7 @@ Never edit the vendored copy itself. `sync` would record the edited file as this
 
 [Plan 5, Kit standards and Harness guardrails](docs/superpowers/plans/2026-10-14-kit-and-setup.md#plan-5-kit-standards-and-harness-guardrails), is built. Its hook spike (backlog item PRO-139) is recorded, and the [live trial](docs/trials/2026-10-23-harness-guardrails.md) of `devctl hook` in headless Claude Code Sessions gave every expected decision and message. The [Codex follow-up](docs/superpowers/plans/2026-10-27-codex-wiring.md) wires Codex without G5; owner trust and the live guardrail trial remain pending. After agy's interactive runs (PRO-143), a plan 5 follow-up, [the agy wiring](docs/superpowers/plans/2026-10-26-agy-wiring.md), wires agy without G5 (PRO-155); its live trial in agy is a pending Owner step.
 
-[Plan 6, TypeScript stack and several stacks in one repository](docs/superpowers/plans/2026-10-14-kit-and-setup.md#plan-6-typescript-stack-and-several-stacks-in-one-repository), is built. Its [live trial](docs/trials/2026-12-10-typescript-and-stacks.md) passed on 2026-12-10, in a sandboxed headless Claude Code Session, once the owner approved an allow rule for each of its five commands.
+[Plan 6, TypeScript stack and several stacks in one repository](docs/superpowers/plans/2026-10-14-kit-and-setup.md#plan-6-typescript-stack-and-several-stacks-in-one-repository), is built. Its [live trial](docs/trials/2026-12-10-typescript-and-stacks.md) passed on 2026-12-10. The trial's headless phase ran in a sandboxed Claude Code Session once the owner approved an allow rule for each of its five commands.
 
 Spec 1's [plan index](docs/superpowers/plans/2026-10-14-kit-and-setup.md) defines the remaining work in one plan:
 

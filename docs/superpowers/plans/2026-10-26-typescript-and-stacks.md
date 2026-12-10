@@ -73,7 +73,7 @@ Unit 14 fixes PRO-159 and PRO-161 in 6.1b. PRO-158 and PRO-156/157 remain separa
 
 ## Six owner confirmations needed on PRO-169
 
-All six remain **pending**. Approval of this plan must record each answer; recommendations below are not confirmations.
+Unit 10's Step 1 records the owner's answer to decision 1. This plan records no answer to decisions 2 to 6: the build follows the recommendations of decisions 2, 4, 5 and 6, and no Kit tag marks a commit between 6.1a and 6.3.
 
 1. **TypeScript packages, pins and downloads:** approve Tech Stack and downloads for the prototype, 6.2a's knip integration test, 6.3's tests and trial. Due before the prototype or 6.2a starts; Units 6, 9, 10–13 wait. Record prototype differences and seek approval for changed packages or pins.
 2. **Node.js 24:** recommend 24, with seed `engines.node = ">=24.15.0 <25"` and CI `node-version: "24"`. Due before the prototype and 6.2a; another major changes Units 9, 10 and 12a and their version tests.
