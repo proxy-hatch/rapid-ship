@@ -658,9 +658,9 @@ Tasks 9 and 10 are Owner steps. Early Task 10 application was approved on 2026-1
 
 Its plan document, [Metrics and gardening](2026-10-26-metrics-and-gardening.md), lands as its own document-only PR before the nine implementation PRs below. PR 3.1 branches from merged `main`. Its "Order and parallel work" section recommends Spec 3-only waves, states the plan 6/7 prerequisites per wave, and lists shared files. The owner confirms the waves on the planning PR; plans 6 and 7 keep their own order.
 
-**State:** the metrics, the ledger, the Action template and the skills are merged; the live trials (Task 14) and PR 3.9 remain.
+**State:** built. The metrics, the ledger, the Action template, the skills, the integration tests and the site's Spec 3 pages are done. The live trials of Task 14 (steps 1 to 6) ran on 2026-12-10 with the Codex passes not run, and their [trial record](../../trials/2026-12-10-metrics-and-gardening.md) holds the results. Step 7, the dog-food runs on this repository and on hello-rapid-ship, remains an owner step that no record shows as run.
 
-**Goal:** `./devctl metrics` with `.rapid-ship/metrics.toml`, the basic metrics and their Suggested thresholds, project-defined metrics and the scheduled metrics Action; the Corrections ledger with map rule 9, its seeded README and the Rule for Corrections given in a Session; `rs-garden`, `rs-preflight` and `rs-setup`'s metrics step; then the live trials, this repository's dog-food and the site's Spec 3 pages.
+**Goal:** `./devctl metrics` with `.rapid-ship/metrics.toml`, the basic metrics and their Suggested thresholds, project-defined metrics and the scheduled metrics Action; the Corrections ledger with map rule 9, its seeded README and the Rule for Corrections given in a Session; `rs-garden`, `rs-preflight` and `rs-setup`'s metrics step; then the live trials, the integration tests, the site's Spec 3 pages and, as an owner step, this repository's dog-food.
 
 | PR | Content | Counted lines, estimated |
 | --- | --- | --- |
@@ -676,7 +676,7 @@ Its plan document, [Metrics and gardening](2026-10-26-metrics-and-gardening.md),
 
 3.7 alone renames `optional_skills` to `optional` and the reader/settings names, including all entries then present. Plan 7 uses current names until then; whichever lands second updates shared callers and fixtures.
 
-3.8 waits for 3.5, 3.6, 3.7, plan 7's PRs 7.1a, 7.2 and 7.3, and the Harness wiring (PRO-155 and PRO-142). 3.9 waits for the live trials, PR 6.3 and plan 7's merged document, including its Shared interfaces entry for documentation pages. PR 7.4, GA, lands after 3.9.
+3.8 waits for 3.5, 3.6, 3.7, plan 7's PRs 7.1a, 7.2 and 7.3, and the Harness wiring (PRO-155 and PRO-142). 3.9 waited for the live trials and PR 6.3, and its pages follow the contract in [Documentation site pages](#documentation-site-pages-plan-7-spec-3s-plan-writes-its-own-pages). PR 7.4, GA, lands after 3.9.
 
 ## Plan style
 
