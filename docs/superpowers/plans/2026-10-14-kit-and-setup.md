@@ -676,7 +676,7 @@ Its plan document, [Metrics and gardening](2026-10-26-metrics-and-gardening.md),
 
 3.7 alone renames `optional_skills` to `optional` and the reader/settings names, including all entries then present. Plan 7 uses current names until then; whichever lands second updates shared callers and fixtures.
 
-3.8 waits for 3.5, 3.6, 3.7, plan 7's PRs 7.1a, 7.2 and 7.3, and the Harness wiring (PRO-155 and PRO-142). 3.9 waited for the live trials and PR 6.3, and its pages follow the contract in [Documentation site pages](#documentation-site-pages-plan-7-spec-3s-plan-writes-its-own-pages). PR 7.4, GA, lands after 3.9.
+3.8 waits for 3.5, 3.6, 3.7, plan 7's PRs 7.1a, 7.2 and 7.3, and the Harness wiring (PRO-155 and PRO-142). 3.9 waited for the live trials, PR 6.3 and plan 7's merged document, and its pages follow the contract in [Documentation site pages](#documentation-site-pages-plan-7-spec-3s-plan-writes-its-own-pages). PR 7.4, GA, lands after 3.9.
 
 ## Plan style
 
