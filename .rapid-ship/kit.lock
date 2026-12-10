@@ -124,7 +124,7 @@ sha256 = "b96e278fe3a9735845289aa1c464b5e74224985de00ac62b7b951ac61b5eebb6"
 [[file]]
 path = ".agents/skills/rs-setup/references/known-failures.md"
 kind = "managed"
-sha256 = "47694efa6364abde25e4f951acb9b9fd8cbc6de7ba986ec0ffe44372baa6ea93"
+sha256 = "32da4767af438115558ad8387248bd163255a36aed4472e6faf6b61f4b4c4edf"
 
 [[file]]
 path = ".agents/skills/rs-setup/references/stylistic-options.md"
