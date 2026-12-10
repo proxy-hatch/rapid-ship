@@ -63,7 +63,7 @@ The skill also guides the setup of your Alarms and incident signals, one at a ti
 
 ### 3. Answer the decisions
 
-The skill asks its decisions after the review, not before it. The trial's review asked seven. It offered one change: a PR to `.rapid-ship/metrics.toml` that sets `incident_issues = 0` and optionally `red_merges = 0`. That PR holds no workflow file. The agent answered no to every settings change, so the review opened nothing.
+The trial's review asked nothing before it and, at its end, seven decisions. It offered one change: a PR to `.rapid-ship/metrics.toml` that sets `incident_issues = 0` and optionally `red_merges = 0`. That PR holds no workflow file. The agent answered no to every settings change, so the review opened nothing.
 
 With your yes, the skill opens one PR with the changes that you agreed. They are thresholds and project-defined metrics in `.rapid-ship/metrics.toml`, and the metrics Action in `[kit] optional`, installed with `rapid-ship sync --in-place`. Each of these files is in the Protected set, so you approve and merge the PR.
 
