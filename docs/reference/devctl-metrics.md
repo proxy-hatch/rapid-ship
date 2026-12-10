@@ -86,7 +86,7 @@ The report holds a title line, a context line, a table, the Corrections note, an
 - The `suggested` column reads `<= <limit>`, written as `metrics.toml` writes the number, or `-`.
 - The `value` column shows the count, then `, <n> unknown` for unknown parts. A wholly unknown metric reads `unknown: <reason>`, cut after 500 characters and ended with `...`.
 - `revisions` adds `per PR`. `reverts` and `closed_unmerged` list the counted PRs. A partial revert reads `#6 in part: 1 section` or `#5 in part: 1 file`.
-- `corrections` adds the rungs that hold entries, then `<n> repeats` and `<n> PRs not gardened`.
+- `corrections` adds `(rung <r>: <n>, ...)` for each rung, 1 to 4, that holds entries. Then `, <n> repeats` and `, <n> PRs not gardened` follow, each only above 0. The nouns are singular at 1: `1 repeat`, `1 PR not gardened`. No recorded report held entries.
 
 Two notes can follow the Corrections line:
 
