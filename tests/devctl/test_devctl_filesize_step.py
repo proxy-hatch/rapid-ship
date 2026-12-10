@@ -11,7 +11,10 @@ from devctl.settings import ProjectStack
 
 
 def run(workspace: Workspace, exceptions: str = "", **project: object) -> StepResult:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version = "0.2.0"\nstack = "python"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version = "0.2.0"\n[[stack]]\nname = "python"\ndirectory = "."\n',
+    )
     workspace.write(".rapid-ship/exceptions.toml", exceptions)
     return FileSizeStep().run(workspace.context(**cast("dict[str, Any]", project)))
 
@@ -79,7 +82,7 @@ def test_kit_file_is_skipped_unless_the_project_owns_it(workspace: Workspace) ->
     workspace.write(".rapid-ship/exceptions.toml", "")
     workspace.write(
         ".rapid-ship/kit.lock",
-        'kit_version = "0.2.0"\nstack = "python"\n\n[[file]]\n'
+        'kit_version = "0.2.0"\n[[stack]]\nname = "python"\ndirectory = "."\n\n[[file]]\n'
         'path = "src/app/vendored.py"\nkind = "managed"\nsha256 = "' + "a" * 64 + '"\n',
     )
 

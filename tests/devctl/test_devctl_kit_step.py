@@ -160,13 +160,16 @@ def test_unreadable_lock_fails(workspace: Workspace, text: str | None) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        'kit_version = "1"\nstack = "ruby"\n',
-        'kit_version = 1\nstack = "python"\n',
-        'kit_version = "1"\nstack = "python"\nfile = "devctl"\n',
-        'kit_version = "1"\nstack = "python"\nfile = ["devctl"]\n',
-        'kit_version = "1"\nstack = "python"\n[[file]]\nkind = "managed"\nsha256 = "a"\n',
-        'kit_version = "1"\nstack = "python"\n[[file]]\npath = "devctl"\nkind = "owned"\n',
-        'kit_version = "1"\nstack = "python"\n[[file]]\npath = "devctl"\nkind = "managed"\n',
+        'kit_version = "1"\n[[stack]]\nname = "ruby"\ndirectory = "."\n',
+        'kit_version = 1\n[[stack]]\nname = "python"\ndirectory = "."\n',
+        'kit_version = "1"\nfile = "devctl"\n[[stack]]\nname = "python"\ndirectory = "."\n',
+        'kit_version = "1"\nfile = ["devctl"]\n[[stack]]\nname = "python"\ndirectory = "."\n',
+        'kit_version = "1"\n[[stack]]\nname = "python"\ndirectory = "."\n'
+        '[[file]]\nkind = "managed"\nsha256 = "a"\n',
+        'kit_version = "1"\n[[stack]]\nname = "python"\ndirectory = "."\n'
+        '[[file]]\npath = "devctl"\nkind = "owned"\n',
+        'kit_version = "1"\n[[stack]]\nname = "python"\ndirectory = "."\n'
+        '[[file]]\npath = "devctl"\nkind = "managed"\n',
     ],
 )
 def test_malformed_lock_names_the_problem(workspace: Workspace, text: str) -> None:
@@ -180,7 +183,9 @@ def test_malformed_lock_names_the_problem(workspace: Workspace, text: str) -> No
 
 
 def test_a_lock_without_files_passes(workspace: Workspace) -> None:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version = "1"\nstack = "agnostic"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock", 'kit_version = "1"\n[[stack]]\nname = "agnostic"\ndirectory = "."\n'
+    )
 
     assert KitStep().run(workspace.context()).status == "passed"
 
@@ -199,15 +204,18 @@ def test_a_file_or_link_of_the_wrong_kind_is_missing(workspace: Workspace) -> No
     ]
 
 
-def test_both_lock_forms_are_read(workspace: Workspace) -> None:
+def test_the_older_lock_form_blocks_the_kit_step(workspace: Workspace) -> None:
     lock(workspace)
     path = workspace.root / ".rapid-ship/kit.lock"
     newer = path.read_text()
-    expected = managed_paths(workspace.root, ())
     assert '[[stack]]\nname = "python"\ndirectory = "."' in newer
-    older = newer.replace('[[stack]]\nname = "python"\ndirectory = "."', 'stack = "python"')
-    path.write_text(older)
-    assert managed_paths(workspace.root, ()) == expected
-    path.write_text(older.replace('stack = "python"', 'stack = "go"'))
-    with pytest.raises(KitLockError, match="stack must be"):
-        managed_paths(workspace.root, ())
+    path.write_text(
+        newer.replace('[[stack]]\nname = "python"\ndirectory = "."', 'stack = "python"')
+    )
+    result = KitStep().run(workspace.context())
+    assert result.status == "blocked"
+    assert any(
+        "stack must be [[stack]] tables with name and directory; "
+        "rapid-ship sync --in-place rewrites an older lock" in line
+        for line in result.details
+    )

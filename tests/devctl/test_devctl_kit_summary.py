@@ -14,7 +14,7 @@ def sha(text: str) -> str:
 
 
 def write_lock(root: Path, *entries: dict[str, str], version: str = "0.3.1") -> None:
-    lines = [f'kit_version = "{version}"', 'stack = "python"', ""]
+    lines = [f'kit_version = "{version}"', '[[stack]]\nname = "python"\ndirectory = "."', ""]
     for entry in entries:
         lines.append("[[file]]")
         lines += [f"{key} = {json.dumps(value)}" for key, value in entry.items()]
@@ -117,7 +117,10 @@ def test_excluded_paths_are_counted_without_a_look_at_the_disk(tmp_path: Path) -
     assert summary.missing == (".agents/skills/rs-tdd-old/SKILL.md",)  # not below the directory
 
 
-@pytest.mark.parametrize("content", [None, "not toml [", 'kit_version = 1\nstack = "python"\n'])
+@pytest.mark.parametrize(
+    "content",
+    [None, "not toml [", 'kit_version = 1\n[[stack]]\nname = "python"\ndirectory = "."\n'],
+)
 def test_an_unreadable_lock_raises_the_kit_lock_error(tmp_path: Path, content: str | None) -> None:
     if content is not None:
         (tmp_path / ".rapid-ship").mkdir()

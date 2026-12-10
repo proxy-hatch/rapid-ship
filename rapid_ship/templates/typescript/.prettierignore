@@ -1,0 +1,10 @@
+package-lock.json
+*.md
+docs/
+tools/devctl/
+.github/
+.githooks/
+.rapid-ship/
+.claude/
+.agents/
+.codex/

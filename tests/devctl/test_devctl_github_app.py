@@ -114,7 +114,7 @@ def test_missing_key_message_names_the_tagged_rapid_ship_command(
 ) -> None:
     (tmp_path / ".rapid-ship").mkdir()
     (tmp_path / ".rapid-ship" / "kit.lock").write_text(
-        'kit_version = "0.2.0"\nstack = "agnostic"\n'
+        'kit_version = "0.2.0"\n[[stack]]\nname = "agnostic"\ndirectory = "."\n'
     )
 
     def read_key() -> int:

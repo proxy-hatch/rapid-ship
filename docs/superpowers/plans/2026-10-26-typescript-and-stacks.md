@@ -12,9 +12,9 @@
 
 **Spec:** [Spec 1: Kit and Setup](../specs/2026-10-14-kit-and-setup-design.md), sections 3 (`init` stacks and detection, the lock), 4 (Kit contents, settings files, starter Patterns, the Protected set, CI, TypeScript guardrail settings), 5 (steps, dead code, several stacks, output, references, exceptions, diff policy), 6 (`doctor`), 8 (steps 6 and 13: the sandbox, and the Setup PR's branch) and 10 (plan 6's tests, the integration test, the live trial), as revised for the owner's descope of 2026-10-26. Plan 6 of 7 in the [plan index](2026-10-14-kit-and-setup.md), whose Conventions, Layout, Shared interfaces and "Plan 6" outline bind this plan. The [hello-rapid-ship trial](../../trials/2026-10-26-hello-rapid-ship.md) names the defects it builds on.
 
-**Status:** revised for approval in PRO-169, its own documentation PR. The 6.1a devctl subset is implemented: stack settings, helpers, ownership, Python execution, references and per-stack doctor. Local verification is recorded below; hosted full/site checks and independent final-head review remain pending. The standalone suppression, knip allowlist and Vitest readers are implemented in 6.2b-1, integrated with 6.1a. Unit 7 integration and Unit 8 wiring remain in 6.2b-2; their acceptance is pending. This does not complete plan 6. The fixed review base is `f107a89`; the earlier draft is `419f219`.
+**Status:** built. This plan merged in #52, then 6.1a in #65, 6.1b-1 in #67, 6.1b-2 in #70, 6.2b-1 in #68, 6.2b-2 in #69, 6.2a in #71, and 6.3 with Unit 13's [live trial](../../trials/2026-12-10-typescript-and-stacks.md) of 2026-12-10. By the owner's decision of that day, an agent did the trial's Owner steps with the owner's GitHub sign-in, limited to the trial repositories. The fixed review base is `f107a89`; the earlier draft is `419f219`.
 
-**Owner steps:** confirm the six decisions below by their deadlines; run Unit 13 Step 2's live trial; push workflow edits in Unit 12a, which the Worker App cannot push. Approve each G5 ask for Protected edits, including `.rapid-ship/project.toml` in Units 1, 3b and 10, and guides in Units 3b, 5, 9 and 13. In a headless Session the owner makes those edits. No agent performs an Owner step.
+**Owner steps:** confirm the six decisions below by their deadlines; run Unit 13 Step 2's live trial; push workflow edits in Unit 12a, which the Worker App cannot push. Approve each G5 ask for Protected edits, including `.rapid-ship/project.toml` in Units 1, 3b and 10, and guides in Units 3b, 5, 9 and 13. In a headless Session the owner makes those edits. No agent performs an Owner step unless the owner decides so, as the Status line records for the live trial.
 
 ## Order and parallel work
 
@@ -73,7 +73,7 @@ Unit 14 fixes PRO-159 and PRO-161 in 6.1b. PRO-158 and PRO-156/157 remain separa
 
 ## Six owner confirmations needed on PRO-169
 
-All six remain **pending**. Approval of this plan must record each answer; recommendations below are not confirmations.
+Unit 10's Step 1 records the owner's answer to decision 1. This plan records no answer to decisions 2 to 6: the build follows the recommendations of decisions 2, 4, 5 and 6, and no Kit tag marks a commit between 6.1a and 6.3.
 
 1. **TypeScript packages, pins and downloads:** approve Tech Stack and downloads for the prototype, 6.2a's knip integration test, 6.3's tests and trial. Due before the prototype or 6.2a starts; Units 6, 9, 10–13 wait. Record prototype differences and seek approval for changed packages or pins.
 2. **Node.js 24:** recommend 24, with seed `engines.node = ">=24.15.0 <25"` and CI `node-version: "24"`. Due before the prototype and 6.2a; another major changes Units 9, 10 and 12a and their version tests.

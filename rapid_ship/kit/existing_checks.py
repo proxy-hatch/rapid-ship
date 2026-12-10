@@ -7,6 +7,7 @@ It only reads, and runs no project code and no hook. A file it cannot read is li
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import tomllib
@@ -27,6 +28,16 @@ _SETTINGS_FILES = (
     ".flake8",
     ".pylintrc",
     ".isort.cfg",
+)
+_TYPESCRIPT_SETTINGS = (
+    "tsconfig*.json",
+    "eslint.config.*",
+    ".eslintrc*",
+    ".prettierrc*",
+    "prettier.config.*",
+    "biome.json*",
+    "vitest.config.*",
+    "jest.config.*",
 )
 _HOOK_FILES = (".pre-commit-config.yaml", "lefthook.yml", "lefthook.yaml")
 # These files serve many tools, so they count only with a section of a check. pytest reads
@@ -60,6 +71,12 @@ def find_existing_checks(root: Path, directories: Sequence[str]) -> tuple[str, .
 
 def _settings(root: Path) -> list[str]:
     found = [name for name in _SETTINGS_FILES if (root / name).is_file()]
+    found.extend(
+        sorted(
+            {p.name for pattern in _TYPESCRIPT_SETTINGS for p in root.glob(pattern) if p.is_file()}
+        )
+    )
+    found.extend(_read(root, "package.json", _has_node_settings))
     for name in _SHARED_FILES:
         found += _read(root, name, _has_tool_section)
     return found + _read(root, "pyproject.toml", _has_tool_table)
@@ -73,9 +90,22 @@ def _read(root: Path, name: str, in_use: Callable[[str], bool]) -> list[str]:
         return []
     try:
         used = in_use(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError, RecursionError):
+    except (
+        OSError,
+        UnicodeDecodeError,
+        tomllib.TOMLDecodeError,
+        json.JSONDecodeError,
+        RecursionError,
+    ):
         return [f"{name} (unreadable)"]
     return [name] if used else []
+
+
+def _has_node_settings(text: str) -> bool:
+    value = json.loads(text)
+    return isinstance(value, dict) and any(
+        key in value for key in ("eslintConfig", "prettier", "jest")
+    )
 
 
 def _has_tool_section(text: str) -> bool:

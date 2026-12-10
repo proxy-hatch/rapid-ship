@@ -77,3 +77,25 @@ def test_the_python_skeleton_passes_its_own_checks(
             failures.append(f"{step.name}: {result.stdout}{result.stderr}")
 
     assert failures == []
+
+
+def test_the_typescript_starter_patterns_pass_the_pattern_file_checks(
+    git_repo: Path, kit_variables: dict[str, str], commit_all: Callable[..., None]
+) -> None:
+    init_repository(
+        git_repo, stacks=(ProjectStack("typescript", "frontend"),), variables=kit_variables
+    )
+    commit_all(git_repo)
+    context = CheckContext(Repo.discover(git_repo), load_project(git_repo), None, None)
+    tracked = TrackedFiles.read(context.repo)
+    assert sorted(p for p in tracked.files if p.startswith("docs/patterns/typescript-")) == [
+        f"docs/patterns/typescript-{name}.md"
+        for name in ("configuration", "error-handling", "input-validation", "performance")
+    ]
+    assert pattern_lesson_errors(context, tracked) == []
+    errors = pattern_errors(context, tracked)
+    assert len(errors) == 4, errors
+    assert all(
+        "eslint is not installed; run npm install there and commit package-lock.json" in error
+        for error in errors
+    ), errors

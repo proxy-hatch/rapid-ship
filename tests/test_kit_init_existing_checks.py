@@ -453,3 +453,37 @@ def test_an_unreadable_setting_is_listed_and_does_not_change_the_exit_code(
     assert main(["init", "--stack", "python", "--package", "demo"]) == 0
 
     assert f"{EXISTING}  pyproject.toml (unreadable)\nNext: " in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("directory", [".", "frontend"])
+def test_typescript_tool_settings_are_listed(git_repo: Path, directory: str) -> None:
+    from rapid_ship.kit.existing_checks import find_existing_checks
+
+    names = (
+        "eslint.config.js",
+        ".eslintrc.json",
+        ".prettierrc",
+        ".prettierrc.yaml",
+        "prettier.config.js",
+        "biome.json",
+        "biome.jsonc",
+        "tsconfig.json",
+        "tsconfig.app.json",
+        "vitest.config.ts",
+        "vitest.config.mts",
+        "jest.config.js",
+    )
+    folder = git_repo / directory
+    folder.mkdir(exist_ok=True)
+    for name in names:
+        (folder / name).write_text("{}")
+    package = folder / "package.json"
+    package.write_text('{"eslintConfig": {}}')
+    prefix = "" if directory == "." else directory + "/"
+    assert find_existing_checks(git_repo, [directory]) == tuple(
+        sorted(prefix + n for n in (*names, "package.json"))
+    )
+    package.write_text('{"scripts": {}}')
+    assert prefix + "package.json" not in find_existing_checks(git_repo, [directory])
+    package.write_text("{")
+    assert prefix + "package.json (unreadable)" in find_existing_checks(git_repo, [directory])

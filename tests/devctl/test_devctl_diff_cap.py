@@ -19,7 +19,7 @@ OVER = (
 OVER_1600 = OVER.replace("1501", "1600") + NO_BODY
 EVIDENCE = "## Evidence\n\n- `uv run pytest`: 12 passed\n\n{line}\n\nNot covered: Windows.\n"
 MANAGED = "tools/devctl/devctl/vendored.py"
-LOCK_HEADER = 'kit_version = "0.2.0"\nstack = "python"\n'
+LOCK_HEADER = 'kit_version = "0.2.0"\n[[stack]]\nname = "python"\ndirectory = "."\n'
 LOCK = f'{LOCK_HEADER}\n[[file]]\npath = "{MANAGED}"\nkind = "managed"\nsha256 = "{"a" * 64}"\n'
 SEEDED_LOCK = f'{LOCK_HEADER}\n[[file]]\npath = "{MANAGED}"\nkind = "seeded"\n'
 # 2,000 bytes with a NUL in the first 8,000, which Git reads as binary, and 1,600 newlines.
