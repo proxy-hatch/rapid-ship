@@ -212,7 +212,7 @@ Then run `rapid-ship sync --in-place`. In the trial it printed `Added:` and the 
 
 The workflow runs daily at 05:41 UTC and on demand ([the workflow](https://github.com/proxy-hatch/rapid-ship/blob/main/rapid_ship/templates/common/.github/workflows/rapid-ship-metrics.yml)). The trial started each run with `gh workflow run rapid-ship-metrics.yml --ref main`. No scheduled run came due: the next was 1,246 minutes after the first dispatch, and the trial ended sooner.
 
-The first run opened one issue, #32, by `github-actions[bot]`. devctl titles that issue `rapid-ship metrics`. The record prints its one comment as:
+The first run opened one issue, #32, by `github-actions[bot]`. devctl titles that issue `rapid-ship metrics`. The record's one comment, set out as lines:
 
 ```text
 Suggested threshold status changed:
