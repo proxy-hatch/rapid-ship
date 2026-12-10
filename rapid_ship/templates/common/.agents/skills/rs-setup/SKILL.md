@@ -28,7 +28,7 @@ Before each `./devctl check`, stage the files Setup has written with `git add`; 
 
 Confirm `gitleaks version` is 8.30.1. For TypeScript confirm Node.js 24 and npm, with `engines.node = ">=24.15.0 <25"`; ask the owner to install missing tools. For a new project run `uv sync` in each Python stack and `npm install` in each TypeScript stack, then `./devctl check`.
 
-For an existing project, show overlaps in settings, hooks and workflows that init listed. Offer to fold them into `devctl_project`; duplicate checks are harmless, but checks that both write a file can race. Do not block on either. Keep existing tool settings unchanged in the Setup PR and record missing check tools as blocked. Exclude `tools/devctl` from project lint, type, test and dead-code scans. If workspace members cover it, add `exclude = ["tools/devctl"]` under the root `[tool.uv.workspace]`.
+For an existing project, show overlaps in settings, hooks and workflows that init listed. Offer to fold them into `devctl_project`; duplicate checks are harmless, but checks that both write a file can race. Do not block on either. Keep existing tool settings unchanged in the Setup PR and record missing check tools as blocked. Exclude `tools/devctl` and `.agents` from project lint, type, test, dead-code and format scans. `.agents` holds Kit-managed files that the project does not own. Ruff formats the Python fences in Markdown, so a project with its own Ruff style fails `format` on a Kit skill file. If workspace members cover `tools/devctl`, add `exclude = ["tools/devctl"]` under the root `[tool.uv.workspace]`.
 
 For every suppression reported by `exceptions`, add its `rs-exception` marker and entry with reason `Existed at Setup on <date>` and removal condition `Remove when this code next changes`. Repeat the fast check until it passes.
 
@@ -78,7 +78,18 @@ If `[github] repository` is empty, record `owner/name` before Agent identity. Re
 
 ## 8. Agent identity
 
-Explain the trade-offs in [Agent identity](references/agent-identity.md), recommend from its table and ask whether the owner opts in. If yes, run `rapid-ship app` using the versioned command above; an organisation admin creates the Apps. Where Apps exist, the developer imports their own key with `rapid-ship app --import-key`. The owner installs both Apps; record their IDs and slugs in `[github]`, then run doctor. If no, explain the missing metrics, reviews and enforcement described in the reference.
+Explain the trade-offs in [Agent identity](references/agent-identity.md) and recommend from its table. Ask which applies: the owner's Worker and Reviewer Apps already exist, the owner creates them, or the owner opts out.
+
+If the Apps exist:
+
+1. Ask for each App's ID and slug. The owner finds them in an earlier repository's `.rapid-ship/project.toml` under `[github]`, or on the App's settings page on GitHub.
+2. Record both Apps' IDs and slugs under `[github]`, and check that `[github] repository` names this repository. Otherwise `rapid-ship app` may create a second App for a role.
+3. Run `rapid-ship app --repository <owner>/<name>` using the versioned command above. It creates no App: it prints each App's install link, or stops when this machine has no key for a recorded App. Where Apps exist, the developer imports their own key with `rapid-ship app --import-key`.
+4. The owner installs each App that does not yet cover the repository; then run doctor.
+
+If the owner creates the Apps, run `rapid-ship app` using the versioned command above; an organisation admin creates the Apps. The owner installs both Apps; record their IDs and slugs in `[github]`, then run doctor.
+
+If the owner opts out, explain the missing metrics, reviews and enforcement described in the reference.
 
 ## 9. Mode
 
@@ -106,7 +117,7 @@ Run `./devctl doctor --skills`; it probes Claude Code alone when `claude` is on 
 
 ## 13. Setup PR
 
-Commit and offer the owner terminal commands to push `rapid-ship/init` and open the PR; the branch contains a workflow the Worker App cannot push. The owner merges it. End the body with the Evidence section required by `devctl check`. Add `Over the diff cap: dead code marked at Setup` only when those marks put the PR over the cap.
+Commit and offer the owner terminal commands to push `rapid-ship/init` and open the PR; the branch contains a workflow the Worker App cannot push. The owner merges it. For an existing project, the Setup PR's required `devctl check` can fail on steps that stay blocked until step 14's PR. `contracts` is one: the project has no `[tool.importlinter]` table. If the failed check blocks the merge, the owner uses the ruleset's admin bypass from their own terminal: `gh pr merge <number> --squash --admin --match-head-commit <sha>`. G3 denies `gh pr merge --admin` to an agent. After that merge, the default branch's CI stays red until step 14's PR turns the check green. End the body with the Evidence section required by `devctl check`. Add `Over the diff cap: dead code marked at Setup` only when those marks put the PR over the cap.
 
 ## 14. Tool-settings PR
 
