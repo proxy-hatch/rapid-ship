@@ -16,3 +16,12 @@ Add public navigation entries in [sidebars.js](../website/sidebars.js) when a ne
 Maintainer `AGENTS.md` files are excluded from publication; public pages should link to public documents.
 
 - [corrections](corrections/README.md) holds the Corrections ledger, one file per Correction. Its README defines the format and which changes need the owner.
+- `concepts/`, `guides/` and `reference/` hold the public pages. Spec 3's eight are built, with `status: built` and `status_detail: Spec 3`. Write each page from one of three templates, a concept page of 500 to 900 words, a reference page or a guide page, which the [plan index](superpowers/plans/2026-10-14-kit-and-setup.md#documentation-site-pages-plan-7-spec-3s-plan-writes-its-own-pages) defines. The sidebar lists none of the eight yet; the documentation release owns that change.
+  - [concepts/metrics.md](concepts/metrics.md) explains how to read a metrics row, with the two reports of one trial as the case.
+  - [concepts/corrections-and-gardening.md](concepts/corrections-and-gardening.md) explains how agents record Corrections and how a gardening pass finds repeats.
+  - [reference/devctl-metrics.md](reference/devctl-metrics.md) lists the options, report fields, exit codes and errors of `./devctl metrics`.
+  - [reference/metrics-toml.md](reference/metrics-toml.md) lists every key of `.rapid-ship/metrics.toml` and its validation rule.
+  - [reference/corrections-ledger.md](reference/corrections-ledger.md) holds the entry format, the statuses, `last-pass.toml` and the Protected changes.
+  - [guides/read-your-metrics.md](guides/read-your-metrics.md) runs the report, reads a row, sets a Suggested threshold and opts into the metrics Action.
+  - [guides/run-a-gardening-pass.md](guides/run-a-gardening-pass.md) starts `rs-garden`, reviews its pull request and proposals, and says what an unattended pass needs.
+  - [guides/prepare-for-flight.md](guides/prepare-for-flight.md) runs the advisory `rs-preflight` review before the owner widens the Mode.
