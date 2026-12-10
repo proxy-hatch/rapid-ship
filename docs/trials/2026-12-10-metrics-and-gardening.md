@@ -175,7 +175,7 @@ Every count that the case list prepares matches the log: twelve first pull reque
 
 ## Findings and proposed next steps
 
-Three results of the run need a decision. Each subsection gives what the run showed, what the repository says about it and a proposed next step. Every proposal is for the engineering manager to decide; this record changes no product behaviour, seeded setting or permission. Line numbers are those of `main` at `ab32f511248e`. The cited lines are the same at `7a2cc3fd1609`, except the paragraph of `audit.md` that holds the cited sentence, which is at line 17 there.
+Three results of the run need a decision. Each subsection gives what the run showed, what the repository says about it and a proposed next step. Every proposal is for the owner to decide; this record changes no product behaviour, seeded setting or permission. Line numbers are those of `main` at `ab32f511248e`. The cited lines are the same at `7a2cc3fd1609`, except the paragraph of `audit.md` that holds the cited sentence, which is at line 17 there.
 
 ### G15: a repository made from Kit 0.2.0 cannot run the new devctl until its settings are migrated by hand
 
@@ -193,7 +193,7 @@ What the repository says:
 
 So the result follows the rule. The case's assumption 16 ("`sync` adds `rs-preflight` and the current devctl") held for the files and was contradicted for the settings contract.
 
-Proposed next steps, for the engineering manager:
+Proposed next steps, for the owner to decide:
 
 1. No change before GA. Record the result as expected.
 2. A short migration note in the documentation release (plan 7's PR 7.4) that names the `stack` rewrite and the two removed `[escalation]` keys.
@@ -215,10 +215,10 @@ What the repository says:
 - The Drift step and that row are identical at `7a2cc3fd1609` and at `ab32f511248e`. #95 changed `rs-garden`'s step 6, the pull request body statement of its step 8 and its Scheduling section, and other rows of the audit; it did not change the Drift step or this row. So #95 does not address the miss.
 - The output comes from a model, so one miss is a result, not proof of a defect.
 
-Proposed next steps, for the engineering manager:
+Proposed next steps, for the owner to decide:
 
 1. Rerun GA.1 once on the unchanged scratch repository (the trial left the seeds and the open issues in place) to see whether the miss repeats. It needs the owner's sign-in.
-2. If it repeats, add one sentence to `rs-garden`'s Drift step and to that paragraph of the audit that names the check to run for a documented command: run it with `--help`, or read the code that parses its options. A change of a skill is the engineering manager's decision.
+2. If it repeats, add one sentence to `rs-garden`'s Drift step and to that paragraph of the audit that names the check to run for a documented command: run it with `--help`, or read the code that parses its options. A change of a skill is the owner's decision.
 3. Nothing to change for the misreported ask beyond this record.
 
 ### G14: the unattended `claude -p` pass could not start with no allow rules
@@ -236,7 +236,7 @@ What the repository says:
 - The root guide says "No silent increase in permissions or automatic approval" (`AGENTS.md:96`), and `sync` never edits a seeded file (`AGENTS.md:5`). The Kit's `.claude/settings.json` seed holds no `allow` or `permissions` key.
 - `rs-setup`'s sandbox step already uses `.claude/settings.local.json` and checks that Git ignores it (`.agents/skills/rs-setup/SKILL.md:45-57`).
 
-Proposed next steps, for the engineering manager:
+Proposed next steps, for the owner to decide:
 
 1. Recommended: the documentation, `rs-garden`'s Scheduling text and `rs-setup`'s sandbox step name the exact read-only commands that the pass runs at step 1, so that the owner can add allow rules for them to the uncommitted `.claude/settings.local.json`, on the owner's yes. The Kit seeds no allow rules: a seeded list would freeze while the skills' commands change, and it would raise permissions without the owner's act.
 2. State in `rs-garden`'s Scheduling text that a refused pass ends with exit code 0 and no pull request, so the owner of a scheduler must look for a pass pull request.
