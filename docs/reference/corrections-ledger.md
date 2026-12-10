@@ -42,7 +42,7 @@ Any other field is an error. A field that is present is checked under every stat
 
 ### `prevented_by`
 
-Each item is a reference that resolves, or a repository path that git tracks. An untracked file does not count: stage it with `git add`. A reference reads `<kind>:<value>`:
+Each item is a reference that resolves, or a repository path that git tracks. An untracked file does not count: stage it with `git add`. devctl resolves items only for an `implemented` entry; under another status it checks only that `prevented_by`, if present, is a non-empty list of non-empty strings. A reference reads `<kind>:<value>`:
 
 - `check:<step>` names a `devctl check` step. With several stacks, a step may need its directory, as in `check:lint (backend)`.
 - `test:<path>::<name>` names a test in a tracked file.
@@ -63,7 +63,7 @@ Each item is a reference that resolves, or a repository path that git tracks. An
 - An agent that the owner corrected in a Session adds an `open` entry with `by: human` and `source: session`. An advisory Rule in the Kit's root AGENTS.md asks for it, and devctl cannot check that it happens.
 - The PR that lands a prevention sets `implemented` and `prevented_by`.
 
-devctl checks the form of `status`, not who set it. It does not read an added entry's status, so an agent could add an entry that is already `implemented`, `rejected` or `closed`. The owner accepts that limit.
+devctl checks the form of `status`, not who set it. It does not restrict the status of an added entry, so an agent could add an entry that is already `implemented`, `rejected` or `closed`. The owner accepts that limit.
 
 ## last-pass.toml
 
@@ -119,7 +119,7 @@ In the last line, `<reason>` says why the item is no reference, such as `check:n
 - The ledger rule counts every `.md` file below `docs/corrections/`, at any depth, other than `README.md`. An entry in a subdirectory counts too, because a wider rule fails safe.
 - A rename lists the entry's old path. Its new path is not checked as an entry.
 - The diff step of `devctl check` lists each such path as `protected: <path>`, and never fails on it. Without a CODEOWNERS file, it first prints `no CODEOWNERS file; only Corrections ledger entries are listed as Protected`.
-- The merge guard counts the same paths and denies an agent's merge of a PR that touches them. The message reads `merge denied: PR #<n> touches the Protected set (<paths>); the owner merges it in GitHub's web interface`.
+- The merge guard counts the same paths and denies an agent's merge of a PR that touches them. In Flight, the message reads `merge denied: PR #<n> touches the Protected set (<paths>); the owner merges it in GitHub's web interface`. In Walk, the guard denies every merge before it checks the Protected set. The Walk message reads `merge denied: in Walk the owner merges every pull request; ask the owner to merge PR #<n>`.
 - The Kit's CODEOWNERS lists `/docs/corrections/README.md` in the Protected set. CODEOWNERS matches paths, so it cannot tell a new entry from a changed one.
 
 The merge guard is a guardrail, which a misbehaving agent could get around.
