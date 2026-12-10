@@ -11,15 +11,15 @@ Start `rs-garden` in your coding agent, review the PR and proposals that it open
 
 ## Works with
 
-Claude Code, in an interactive Session and in one unattended `claude -p` run. The live Codex passes were not run, and `rs-garden` never ran live under Codex or agy. Limits of the trial:
+Claude Code, in an interactive Session and in one unattended `claude -p` Session. The live Codex passes were not run, and `rs-garden` never ran live under Codex or agy. Limits of the trial:
 
 - One scratch repository, one account and an agent that played the owner. Each pass ran once, and the record does not name the interactive pass's model ([limits](../trials/2026-12-10-metrics-and-gardening.md#limits-of-round-2)).
-- The trial ran an earlier text of the skill than the Kit now holds.
+- The trial ran `rs-garden` as it stood before rapid-ship PR #95. That PR changed step 6, the PR-body statement of step 8, the Scheduling section and the audit and task shape that `rs-garden` shares with `rs-health`. No Session ran that text.
 - Not covered: a first pass, a merged pass PR, and entries set to `implemented`, `rejected` or `closed` ([limits](../concepts/corrections-and-gardening.md#limits)).
 
 ## Before you start
 
-The example assumes the scratch repository of [Read your metrics](read-your-metrics.md), with Agent identity on and GitHub issues as the tracker. Three seed PRs, #33 to #35, have merged, and `docs/corrections/last-pass.toml` holds the cursor. Your clone is clean and holds the full history.
+The example assumes the scratch repository of [Read your metrics](read-your-metrics.md), with Agent identity on and GitHub issues as the tracker. Three seed PRs, #33 to #35, have merged, and `docs/corrections/last-pass.toml` holds the cursor.
 
 ## The example
 
@@ -51,7 +51,7 @@ The record prints no transcript, so the block lists what it observed, not the Se
 
 Step 1 of the skill runs `git fetch origin` and stops the pass unless four conditions hold. The work tree is clean, and the clone holds the full history. `./devctl doctor --settings` reads the settings, and no open PR changes `last-pass.toml`.
 
-On a shallow clone it stops and tells you to run `git fetch --unshallow`. A shallow clone's oldest commit has no parent there, so a first pass would start past the window's oldest PR ([Spec 3, section 10](../superpowers/specs/2026-10-16-metrics-and-gardening-design.md#10-gardening-and-rs-garden)). No recorded run stopped on a shallow clone. A scheduled GitHub checkout needs `fetch-depth: 0` ([Scheduling](https://github.com/proxy-hatch/rapid-ship/blob/main/.agents/skills/rs-garden/SKILL.md)).
+On a shallow clone it stops and tells you to run `git fetch --unshallow`. A first pass would otherwise start past the window's oldest PR ([Spec 3, section 10](../superpowers/specs/2026-10-16-metrics-and-gardening-design.md#10-gardening-and-rs-garden)). No recorded Session stopped on a shallow clone. A scheduled GitHub checkout needs `fetch-depth: 0` ([Scheduling](https://github.com/proxy-hatch/rapid-ship/blob/main/.agents/skills/rs-garden/SKILL.md)).
 
 ### 3. Review the pass pull request
 
@@ -80,14 +80,14 @@ The edit replaced a template paragraph, not the stale command. The Session's sum
 
 ### 4. Review the proposals
 
-The pass created seven issues, #36 to #42, and left them open for the next pass to reuse. It starts no work on a task. The record names these tasks:
+The pass created seven issues, #36 to #42, and left them open for the next pass to reuse. The record names these tasks:
 
 - #36 for the `float-money` repeat, and #37 for `personal-data-in-log-1`.
 - #38 and #39 for the two incidents.
 - #40 for findings in `quantities.py` and `reports.py`.
 - #41 for EX-1 and the unit-test pattern, and #42 for five helpers that only their tests reach.
 
-Check each task against the skill's task shape ([step 6](https://github.com/proxy-hatch/rapid-ship/blob/main/.agents/skills/rs-garden/SKILL.md)). A task is one PR within the diff cap, with acceptance criteria and a test plan. It names the prevention and its rung, and it links the entries that it would prevent. Its acceptance criteria include a run that shows the prevention catching the mistake.
+Check each task against the skill's task shape ([step 6](https://github.com/proxy-hatch/rapid-ship/blob/main/.agents/skills/rs-garden/SKILL.md)). A task is one PR within the diff cap. It has acceptance criteria and a test plan, names the prevention and its rung, and links the entries that it would prevent.
 
 The record prints no task text, and it did not check whether #40 cites the Lessons of two Patterns.
 
@@ -123,11 +123,11 @@ The Session reported:
 Stuck at step 1: three commands need approval, so the garden pass did not run. No PR was opened and no issues were created.
 ```
 
-It exited 0 and opened no PR, branch, issue or comment ([G14](../trials/2026-12-10-metrics-and-gardening.md#g14-the-unattended-claude--p-pass-could-not-start-with-no-allow-rules)). Four of the five commands are ones that step 1 prints, alone or in the first. The fifth, `git log --oneline -i --grep=garden -5`, is not in the skill.
+The Session wrote three where the record lists five, and the record gives no reason. It exited 0 and opened no PR, branch, issue or comment ([G14](../trials/2026-12-10-metrics-and-gardening.md#g14-the-unattended-claude--p-pass-could-not-start-with-no-allow-rules)). Four of the five commands are ones that step 1 prints, alone or in the first. The fifth, `git log --oneline -i --grep=garden -5`, is not in the skill.
 
-The metrics trial observed the refusals and did not test their cause. The TypeScript trial read in Claude Code's documentation for 2.1.325 that `sandbox.autoAllowBashIfSandboxed` has defaulted to false since 2.1.324. So a sandboxed command goes through the permission flow. That trial did not test this cause. An allow rule for each command made its sandboxed headless Session pass ([findings](../trials/2026-12-10-typescript-and-stacks.md#findings)).
+The metrics trial observed the refusals and did not test their cause. Its interactive Sessions ran under "auto mode on", shown in their footer, and whether `claude -p` ran in auto mode is not known. The TypeScript trial read in Claude Code's documentation for 2.1.325 that `sandbox.autoAllowBashIfSandboxed` has defaulted to false since 2.1.324. So a sandboxed command goes through the permission flow. That trial did not test this cause. An allow rule for each command made its sandboxed headless Session pass ([findings](../trials/2026-12-10-typescript-and-stacks.md#findings)).
 
-The Kit seeds no allow rules: a seeded list would freeze while the skills' commands change, and it would raise permissions without your act. To run a pass unattended, add allow rules for step 1's commands to an uncommitted settings file such as `.claude/settings.local.json`. That decision is yours, and Claude Code's documentation gives the rule syntax. Step 1 prints these commands, where `$REPO` is `[github] repository` in `.rapid-ship/project.toml`:
+The Kit seeds no allow rules: a seeded list would freeze while the skills' commands change, and it would raise permissions without your act. Allowing step 1's commands takes the pass past step 1 only. The skill's Scheduling section also lists git commits and pushes, `gh` reads, opening the PR and writing to the tracker. No recorded unattended pass got further. The decision is yours: add the allow rules to an uncommitted settings file such as `.claude/settings.local.json`, and see Claude Code's documentation for the syntax. Step 1 prints these commands, where `$REPO` is `[github] repository` in `.rapid-ship/project.toml`:
 
 ```text
 git status --short
@@ -155,7 +155,7 @@ A refused pass exits 0 and opens nothing, so look for the pass PR after each sch
 | `float-money` | Your own entry categories |
 | Agent identity on | With it off, the pass reads every PR, and the PR body says so |
 
-Without a tracker, the pass leaves each entry `open` and puts the task drafts in the PR body. Without an incident metric, it records no incident Corrections and says so in the PR body.
+Without a tracker, the pass leaves each entry `open` and puts the task drafts in the PR body. Without an incident metric, it records no incident Corrections and says so there.
 
 ## Recorded with
 
@@ -165,7 +165,6 @@ Recorded with Kit 0.2.0 on 2026-12-10.
 
 ## Next
 
-- [Corrections and gardening](../concepts/corrections-and-gardening.md) explains the ledger, the rungs and the pass.
-- [Corrections ledger](../reference/corrections-ledger.md) lists the entry format, the statuses and the Protected changes.
-- [Read your metrics](read-your-metrics.md) shows the `corrections` row that a pass fills.
-- [Prepare for Flight](prepare-for-flight.md) reviews the gaps before you widen the Mode.
+- [Corrections and gardening](../concepts/corrections-and-gardening.md) explains the ledger and the pass.
+- [Corrections ledger](../reference/corrections-ledger.md) lists the entry format, statuses and Protected changes.
+- [Prepare for Flight](prepare-for-flight.md) reviews the gaps before Flight.
