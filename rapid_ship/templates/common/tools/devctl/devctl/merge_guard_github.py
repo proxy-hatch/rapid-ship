@@ -39,6 +39,10 @@ _STARTER_PATTERNS = (
     "/docs/patterns/python-configuration.md",
     "/docs/patterns/python-input-validation.md",
     "/docs/patterns/python-performance.md",
+    "/docs/patterns/typescript-error-handling.md",
+    "/docs/patterns/typescript-configuration.md",
+    "/docs/patterns/typescript-input-validation.md",
+    "/docs/patterns/typescript-performance.md",
 )
 _VERDICTS = frozenset({"APPROVED", "CHANGES_REQUESTED"})  # the reviews that decide
 # A pull request's URL as gh reads one, whose repository wins over -R.

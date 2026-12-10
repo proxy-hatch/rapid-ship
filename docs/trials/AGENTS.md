@@ -17,3 +17,5 @@ When replacing an artifact, update its recorded checksum and explain which obser
 Check bundles for credentials and private paths before publication; the website publishes these reports.
 A spike record keeps its scrubbed event JSON in fenced blocks, and tests copy them as fixtures.
 Passing unit tests or one successful probe does not qualify a project for Flight.
+
+[2026-12-10-typescript-and-stacks.md](2026-12-10-typescript-and-stacks.md) records plan 6's live trial of detection, empty-repository Setup, the Python and TypeScript checks and a sandboxed headless Claude Code Session, which ran its five commands once the owner approved an allow rule for each.

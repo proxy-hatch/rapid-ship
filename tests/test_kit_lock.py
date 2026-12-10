@@ -55,7 +55,10 @@ def test_a_missing_lock_says_to_run_init(tmp_path: Path) -> None:
     [
         ("kit_version = ", "cannot read .rapid-ship/kit.lock"),
         (GOOD.replace('kit_version = "0.2.0"\n', ""), "kit_version must be a non-empty string"),
-        (GOOD.replace('stack = "python"', 'stack = "rust"'), "name must be python or agnostic"),
+        (
+            GOOD.replace('stack = "python"', 'stack = "rust"'),
+            "name must be python or typescript or agnostic",
+        ),
         (
             GOOD.replace('package = "demo_app"', "package = 1"),
             "[variables] must map names to strings",
@@ -148,7 +151,7 @@ def test_a_lock_rejects_a_stack_name_with_cli_delimiters(tmp_path: Path, stack: 
     path = tmp_path / LOCK_PATH
     path.parent.mkdir()
     path.write_text(f'kit_version = "0.2.0"\n{stack}\n')
-    with pytest.raises(KitError, match="name must be python or agnostic"):
+    with pytest.raises(KitError, match="name must be python or typescript or agnostic"):
         read_lock(tmp_path)
 
 

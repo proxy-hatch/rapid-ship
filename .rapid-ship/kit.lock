@@ -384,7 +384,7 @@ sha256 = "56ed23004d75097905fb2d50d9f4e275c367c895cc769841c16d69e0d83b605a"
 [[file]]
 path = "tools/devctl/devctl/check/kit.py"
 kind = "managed"
-sha256 = "761f21dabe9a04537f41b0471c44578f14949dd3ede7e04a940ac145f9c7dbe2"
+sha256 = "999d5696f7b9c1381e6677a9dc97e37e768dd4f69aad76d8bf4ad8bd3baa2ca7"
 
 [[file]]
 path = "tools/devctl/devctl/check/map.py"
@@ -579,7 +579,7 @@ sha256 = "0e67998d89055af7875963c1600f7ecd8781add269b467eb6e6b8338abadcad7"
 [[file]]
 path = "tools/devctl/devctl/merge_guard_github.py"
 kind = "managed"
-sha256 = "ed4c2250625e72f55dc495de05fef4b5257c36ce85184dbffe960782be037a5b"
+sha256 = "525e3366b14bcdf30465536ed342a3ca675e4e4a6b5c5e428d73a8ae739667af"
 
 [[file]]
 path = "tools/devctl/devctl/metrics/__init__.py"

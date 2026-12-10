@@ -33,7 +33,10 @@ def setup(
     *entries: tuple[str, str, str],
     stack: StackName = "python",
 ) -> StepResult:
-    workspace.write(".rapid-ship/kit.lock", f'kit_version = "0.2.0"\nstack = "{stack}"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        f'kit_version = "0.2.0"\n[[stack]]\nname = "{stack}"\ndirectory = "."\n',
+    )
     workspace.write("pyproject.toml", pyproject)
     text = "".join(ENTRY.format(id=i, path=p, rule=r) for i, p, r in entries)
     workspace.write(".rapid-ship/exceptions.toml", text)

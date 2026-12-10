@@ -960,6 +960,10 @@ def test_setup_and_later_first_codeowners_require_owner_merge(
         "docs/patterns/python-configuration.md",
         "docs/patterns/python-input-validation.md",
         "docs/patterns/python-performance.md",
+        "docs/patterns/typescript-error-handling.md",
+        "docs/patterns/typescript-configuration.md",
+        "docs/patterns/typescript-input-validation.md",
+        "docs/patterns/typescript-performance.md",
         "pyproject.toml",
         "backend/pyproject.toml",
         "backend/deep/mypy.ini",
@@ -988,6 +992,7 @@ def test_without_base_codeowners_kit_paths_require_owner_merge(path: str) -> Non
         "nested/devctl",
         "nested/.github/x.yml",
         "nested/docs/patterns/python-error-handling.md",
+        "nested/docs/patterns/typescript-error-handling.md",
         "docs/patterns/custom.md",
     ],
 )
@@ -1014,6 +1019,9 @@ def test_existing_base_codeowners_keeps_its_set(text: str) -> None:
         (ProjectStack("python", "apps/services/backend"),),
         (ProjectStack("python", "backend"), ProjectStack("python", "apps/worker")),
         (ProjectStack("python", "."), ProjectStack("python", "apps/worker")),
+        (ProjectStack("typescript", "."),),
+        (ProjectStack("typescript", "frontend"),),
+        (ProjectStack("python", "backend"), ProjectStack("typescript", "frontend")),
         (ProjectStack("agnostic", "."),),
     ],
     ids=[
@@ -1022,6 +1030,9 @@ def test_existing_base_codeowners_keeps_its_set(text: str) -> None:
         "python-deep",
         "python-multiple",
         "python-root-and-nested",
+        "typescript-root",
+        "typescript-nested",
+        "python-and-typescript",
         "agnostic",
     ],
 )

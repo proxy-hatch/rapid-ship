@@ -1,0 +1,4 @@
+// Guardrail settings from rapid-ship. Changes need the owner (Protected set).
+// entry and project stay unset: knip's Vite and Vitest plugins find them. A rules or
+// ignoreExportsUsedInFile key can hide findings, so doctor reports either one.
+{ "$schema": "https://unpkg.com/knip@6/schema.json" }
