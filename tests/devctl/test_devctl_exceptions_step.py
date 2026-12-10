@@ -20,13 +20,16 @@ reason = "Runs the build tool with fixed arguments"
 remove_when = "The build tool has a Python API"
 """
 KIT_FILE_LOCK = (
-    'kit_version = "0.2.0"\nstack = "python"\n\n[[file]]\n'
+    'kit_version = "0.2.0"\n[[stack]]\nname = "python"\ndirectory = "."\n\n[[file]]\n'
     'path = "tools/devctl/devctl/run.py"\nkind = "managed"\nsha256 = "' + "a" * 64 + '"\n'
 )
 
 
 def setup(workspace: Workspace, source: str, *entries: tuple[str, str, str]) -> StepResult:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version = "0.2.0"\nstack = "python"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version = "0.2.0"\n[[stack]]\nname = "python"\ndirectory = "."\n',
+    )
     workspace.write("src/app/run.py", source)
     text = "".join(ENTRY.format(id=i, path=p, rule=r) for i, p, r in entries)
     workspace.write(".rapid-ship/exceptions.toml", text)
@@ -112,7 +115,10 @@ def test_skip_markers_and_calls_are_suppressions(workspace: Workspace) -> None:
 
 
 def test_a_byte_order_mark_does_not_hide_a_skip_marker(workspace: Workspace) -> None:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version = "0.2.0"\nstack = "python"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version = "0.2.0"\n[[stack]]\nname = "python"\ndirectory = "."\n',
+    )
     workspace.write_with_bom(
         "src/app/run.py", "import pytest\n@pytest.mark.skip(reason='x')\ndef test_a(): pass\n"
     )
@@ -369,7 +375,10 @@ def test_each_python_suppression_names_its_rule(tmp_path: Path) -> None:
 
 
 def test_the_agnostic_stack_reads_only_text_rules(workspace: Workspace) -> None:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version = "0.2.0"\nstack = "agnostic"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version = "0.2.0"\n[[stack]]\nname = "agnostic"\ndirectory = "."\n',
+    )
     workspace.write(".rapid-ship/exceptions.toml", "")
     workspace.write("src/run.py", "x = 1  # noqa: E501\n")
     workspace.write("notes.txt", "token  # gitleaks" + ":allow\n")
@@ -391,7 +400,10 @@ def test_a_marker_on_a_python_line_without_a_suppression_fails(workspace: Worksp
 
 
 def test_symlinks_and_files_that_are_not_utf8_are_not_scanned(workspace: Workspace) -> None:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version = "0.2.0"\nstack = "python"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version = "0.2.0"\n[[stack]]\nname = "python"\ndirectory = "."\n',
+    )
     workspace.write(".rapid-ship/exceptions.toml", "")
     (workspace.root.parent / "outside.py").write_text("x = 1  # noqa: E501\n")
     (workspace.root / "alias.py").symlink_to("../outside.py")

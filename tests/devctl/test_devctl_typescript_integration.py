@@ -15,7 +15,10 @@ TS = ProjectStack("typescript", "frontend")
 
 def test_an_unmarked_suppression_fails_and_a_marked_one_passes(workspace: Workspace) -> None:
     path = "frontend/src/a.ts"
-    workspace.write(".rapid-ship/kit.lock", 'kit_version="0.2.0"\nstack="typescript"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version="0.2.0"\n[[stack]]\nname="typescript"\ndirectory="frontend"\n',
+    )
     workspace.write(".rapid-ship/exceptions.toml", "")
     workspace.write(path, "console.log(x); // eslint-disable-line no-console\n")
     ctx = workspace.context(stacks=(TS,))
@@ -34,7 +37,10 @@ def test_an_unmarked_suppression_fails_and_a_marked_one_passes(workspace: Worksp
 
 
 def test_a_file_outside_the_typescript_stack_has_no_typescript_forms(workspace: Workspace) -> None:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version="0.2.0"\nstack="typescript"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version="0.2.0"\n[[stack]]\nname="typescript"\ndirectory="frontend"\n',
+    )
     workspace.write(".rapid-ship/exceptions.toml", "")
     workspace.write("scripts/a.ts", "// eslint-disable-line no-console\n")
     assert ExceptionsStep().run(workspace.context(stacks=(TS,))).status == "passed"
@@ -54,7 +60,10 @@ def test_a_file_outside_the_typescript_stack_has_no_typescript_forms(workspace: 
     ],
 )
 def test_another_knip_settings_file_fails(workspace: Workspace, name: str) -> None:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version="0.2.0"\nstack="typescript"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version="0.2.0"\n[[stack]]\nname="typescript"\ndirectory="frontend"\n',
+    )
     workspace.write(".rapid-ship/exceptions.toml", "")
     workspace.write(f"frontend/{name}", '{"knip": {}}')
     result = ExceptionsStep().run(workspace.context(stacks=(TS,)))
@@ -67,7 +76,10 @@ def test_another_knip_settings_file_fails(workspace: Workspace, name: str) -> No
 
 @pytest.mark.parametrize("name", ["knip.jsonc", "package.json"])
 def test_malformed_knip_settings_name_the_path(workspace: Workspace, name: str) -> None:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version="0.2.0"\nstack="typescript"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version="0.2.0"\n[[stack]]\nname="typescript"\ndirectory="frontend"\n',
+    )
     workspace.write(".rapid-ship/exceptions.toml", "")
     workspace.write(f"frontend/{name}", "{")
     result = ExceptionsStep().run(workspace.context(stacks=(TS,)))
@@ -174,7 +186,10 @@ def test_typescript_references_require_tracked_inputs(
 def test_knip_allowlist_policy_reaches_the_step(
     workspace: Workspace, text: str, expected: str
 ) -> None:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version="0.2.0"\nstack="typescript"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version="0.2.0"\n[[stack]]\nname="typescript"\ndirectory="frontend"\n',
+    )
     workspace.write(".rapid-ship/exceptions.toml", "")
     workspace.write("frontend/knip.jsonc", text)
     result = ExceptionsStep().run(workspace.context(stacks=(TS,)))
@@ -183,7 +198,10 @@ def test_knip_allowlist_policy_reaches_the_step(
 
 
 def test_marked_knip_item_uses_its_literal_rule(workspace: Workspace) -> None:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version="0.2.0"\nstack="typescript"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version="0.2.0"\n[[stack]]\nname="typescript"\ndirectory="frontend"\n',
+    )
     workspace.write(
         "frontend/knip.jsonc", '{\n"ignore": [\n"src/a file.ts", // rs-exception: EX-1\n],\n}'
     )
@@ -293,7 +311,10 @@ def test_eslint_inputs_can_be_staged_then_resolved(workspace: Workspace) -> None
 def test_typescript_forms_reach_the_exception_step(
     workspace: Workspace, source: str, rule: str
 ) -> None:
-    workspace.write(".rapid-ship/kit.lock", 'kit_version="0.2.0"\nstack="typescript"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version="0.2.0"\n[[stack]]\nname="typescript"\ndirectory="frontend"\n',
+    )
     workspace.write(".rapid-ship/exceptions.toml", "")
     workspace.write("frontend/src/a.ts", source)
     result = ExceptionsStep().run(workspace.context(stacks=(TS,)))

@@ -42,15 +42,17 @@ def unreadable_root(error: Exception) -> KitError:
 
 
 def leave_out(stack: ProjectStack, stacks: Sequence[ProjectStack]) -> str:
-    """The way out for a stack whose directory holds no product code. With no other stack to
+    """The way out for a stack whose directory holds no product code of its kind. The condition
+    names the kind, because another kind's code can share the directory. With no other stack to
     keep, leaving its option out would make init print its proposal again."""
     where, option = "the root", f"--stack {stack.name}"
     if stack.directory != ".":
         where, option = stack.directory, f"--stack {stack.name}={stack.directory}"
+    condition = f"If {where} holds no {stack.name} product code"
     if len(stacks) > 1:
-        return f"If {where} holds no product code, run init without {option}."
+        return f"{condition}, run init without {option}."
     return (
-        f"If {where} holds no product code, replace {option} with a --stack option for each "
+        f"{condition}, replace {option} with a --stack option for each "
         "stack that has product code, or with --stack agnostic when none has."
     )
 

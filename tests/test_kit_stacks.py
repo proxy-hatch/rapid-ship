@@ -24,7 +24,7 @@ def test_a_stack_option_names_a_stack_and_a_directory() -> None:
         assert parse_stack(option) == ProjectStack("python", ".")
     assert parse_stack("python=./backend/") == ProjectStack("python", "backend")
     for option, message in (
-        ("go", "the stack is python or agnostic"),
+        ("go", "the stack is python or typescript or agnostic"),
         ("python=../x", "the directory is outside the repository"),
         ("python=/x", "the directory is outside the repository"),
     ):
@@ -67,6 +67,13 @@ def test_detection_finds_nested_roots_and_skips_vendored_directories(
         folder = git_repo / directory
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "pyproject.toml").touch()
+    for directory in ("web", "node_modules/x"):
+        folder = git_repo / directory
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "package.json").touch()
+        (folder / "tsconfig.json").touch()
+    (git_repo / "docs").mkdir()
+    (git_repo / "docs/package.json").touch()
     run_git(git_repo, "add", ".")
     run_git(git_repo, "commit", "-qm", "markers")
     (git_repo / ".gitignore").write_text("ignored/\n")
@@ -79,7 +86,39 @@ def test_detection_finds_nested_roots_and_skips_vendored_directories(
         (ProjectStack("python", "."), ("pyproject.toml",)),
         (ProjectStack("python", "extra"), ("extra/pyproject.toml",)),
         (ProjectStack("python", "services/api"), ("services/api/pyproject.toml",)),
+        (ProjectStack("typescript", "web"), ("web/package.json", "web/tsconfig.json")),
     ]
+
+
+def test_detection_ignores_a_marker_that_git_ignores(
+    git_repo: Path, commit_all: Callable[..., None]
+) -> None:
+    """An ignored marker beside a tracked one completes no stack."""
+    (git_repo / ".gitignore").write_text(
+        "web/tsconfig.json\napi/pyproject.toml\nsvc/package.json\nsvc/tsconfig.json\n"
+    )
+    for marker in (
+        "web/package.json",
+        "web/tsconfig.json",
+        "api/package.json",
+        "api/pyproject.toml",
+        "svc/pyproject.toml",
+        "svc/package.json",
+        "svc/tsconfig.json",
+    ):
+        (git_repo / marker).parent.mkdir(exist_ok=True)
+        (git_repo / marker).touch()
+    commit_all(git_repo)
+    assert detect_stacks(git_repo) == [(ProjectStack("python", "svc"), ("svc/pyproject.toml",))]
+
+
+def test_the_no_root_proposal_names_the_markers_of_each_stack() -> None:
+    assert proposal([]) == (
+        "init wrote nothing: it found no stack root, a directory with pyproject.toml (python) "
+        "or with package.json and tsconfig.json (typescript). Ask the owner for the stacks, "
+        "then run init again with --stack NAME[=DIRECTORY] for each stack, "
+        "or with --stack agnostic."
+    )
 
 
 def test_init_without_stack_proposes_and_writes_nothing(
@@ -132,7 +171,7 @@ def test_tracked_roots_produce_the_exact_proposal_without_writes(
 
 def test_structured_stacks_reject_a_name_with_cli_delimiters(tmp_path: Path) -> None:
     malformed = ProjectStack(cast("StackName", "python=backend"), ".")
-    with pytest.raises(KitError, match="the stack is python or agnostic"):
+    with pytest.raises(KitError, match="the stack is python or typescript or agnostic"):
         checked_stacks(tmp_path, [malformed])
 
 

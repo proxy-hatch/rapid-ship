@@ -1,4 +1,5 @@
-"""Integration test: needs network access (PyPI and pip-audit's lookups) and gitleaks on PATH.
+"""Integration test: needs network access (PyPI, npm and pip-audit), gitleaks on PATH,
+Node.js 24 and npm.
 
 No GitHub access.
 """
@@ -20,6 +21,8 @@ from devctl.process import run_process
 # The agnostic seed has no source roots; a local run has no base commit and no PR body.
 NOT_APPLICABLE: dict[tuple[str, str], set[str]] = {
     ("python", "fast"): set(),
+    ("typescript", "fast"): set(),
+    ("typescript", "full"): {"diff", "evidence"},
     ("agnostic", "fast"): {"file-size"},
     ("python", "full"): {"diff", "evidence"},
     ("agnostic", "full"): {"file-size", "diff", "evidence"},
@@ -51,7 +54,7 @@ def init_project(path: Path, stack: str) -> Workspace:
     return project
 
 
-@pytest.mark.parametrize("stack", ["python", "agnostic"])
+@pytest.mark.parametrize("stack", ["python", "typescript", "agnostic"])
 def test_new_project_passes_devctl_check(tmp_path: Path, stack: str) -> None:
     project = init_project(tmp_path / "project", stack)
     if stack == "python":
@@ -60,6 +63,10 @@ def test_new_project_passes_devctl_check(tmp_path: Path, stack: str) -> None:
             ran = run_process(command, project.root, 600, env=tool_environment())
             assert ran.returncode == 0, ran.stdout + ran.stderr
 
+    if stack == "typescript":
+        for command in (["npm", "install", "--no-audit", "--no-fund"], ["npm", "run", "build"]):
+            ran = run_process(command, project.root, 600, env=tool_environment())
+            assert ran.returncode == 0, ran.stdout + ran.stderr
     assert_check_passes(project, stack, "fast")
     project.commit("rapid-ship init")
     assert "__pycache__" not in project.git("ls-files")
@@ -201,3 +208,56 @@ def test_a_new_project_fails_the_dead_code_step_on_unused_code_and_a_dependency(
     deptry = [d for d in details if d.startswith("deptry: ")]
     assert len(deptry) == 1, details
     assert deptry[0].startswith("deptry: pyproject.toml: DEP002 'pyyaml'"), details
+
+
+def test_a_python_backend_and_a_typescript_frontend_pass_devctl_check(tmp_path: Path) -> None:
+    from devctl.doctor_typescript import floor_item
+    from devctl.settings import ProjectStack
+
+    mixed = new_workspace(tmp_path / "mixed")
+    for key, value in (("user.name", "devctl tests"), ("user.email", "devctl@example.invalid")):
+        mixed.git("config", key, value)
+    ran = run_process(
+        [
+            sys.executable,
+            "-m",
+            "rapid_ship",
+            "init",
+            "--stack",
+            "python=backend",
+            "--stack",
+            "typescript=frontend",
+            "--owner",
+            "test-owner",
+        ],
+        mixed.root,
+        120,
+    )
+    assert ran.returncode == 0, ran.stdout + ran.stderr
+    for directory, command in (
+        ("backend", ["uv", "lock"]),
+        ("backend", ["uv", "sync"]),
+        ("frontend", ["npm", "install", "--no-audit", "--no-fund"]),
+    ):
+        ran = run_process(command, mixed.root / directory, 600, env=tool_environment())
+        assert ran.returncode == 0, ran.stdout + ran.stderr
+    mixed.commit("commit both locks")
+    built = run_process(
+        ["npm", "run", "build"], mixed.root / "frontend", 600, env=tool_environment()
+    )
+    assert built.returncode == 0, built.stdout + built.stderr
+    assert (mixed.root / "frontend/dist").is_dir()
+    code, out, err = run_devctl(mixed, "check", "--tier", "full", "--json")
+    assert code == 0, out + err
+    statuses = {step["name"]: step["status"] for step in json.loads(out)}
+    assert {
+        "lint (backend)",
+        "lint (frontend)",
+        "dead-code (frontend)",
+        "audit (frontend)",
+    } <= statuses.keys()
+    assert {name for name, status in statuses.items() if status == "not_applicable"} == {
+        "diff",
+        "evidence",
+    }
+    assert floor_item(mixed.root, ProjectStack("typescript", "frontend"), True).status == "ok"

@@ -4,7 +4,6 @@ out, in scratch repositories (offline)."""
 import re
 import tomllib
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -243,22 +242,13 @@ def test_rendering_uses_the_recorded_source_root_of_the_stack_that_has_one() -> 
     assert roots == '"backend/backend_core", "worker/src/demo_app"'
 
 
-def give_agnostic_a_source_root(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Simulates a stack kind other than Python that has a source root: the agnostic kit with
-    one."""
-    monkeypatch.setitem(KITS, "agnostic", replace(KITS["agnostic"], source_root="src"))
-
-
-def test_a_recorded_source_root_applies_to_the_python_stack_only(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    give_agnostic_a_source_root(monkeypatch)
-    stacks = (ProjectStack("python", "."), ProjectStack("agnostic", "."))
+def test_a_recorded_source_root_applies_to_the_python_stack_only() -> None:
+    stacks = (ProjectStack("python", "."), ProjectStack("typescript", "."))
     variables = {**VARIABLES, "source_root:.": "flat_pkg"}
 
     roots = derived_variables(stacks, variables)["source_roots"]
 
-    assert roots == '"src", "flat_pkg"'
+    assert roots == '"flat_pkg", "src"'
 
 
 SOURCE_ROOT_KINDS = [name for name, kit in KITS.items() if kit.source_root]
@@ -329,12 +319,13 @@ def test_init_stops_for_an_existing_stack_with_no_tracked_file_in_its_source_roo
 ACME = {"pyproject.toml": '[project]\nname = "acme"\n'}
 ROOT_OK = {**ACME, "src/acme/__init__.py": ""}
 X_Y = '[project]\nname = "x-y"\n'
-# The way out for a directory that holds no product code. While another --stack option remains,
-# leaving this one out works. For the only stack it would make init print its proposal again.
-ROOT_LEAVE_OUT = "If the root holds no product code, run init without --stack python."
+# The way out for a stack whose directory holds no product code of its kind. While another --stack
+# option remains, leaving this one out works. For the only stack it would make init print its
+# proposal again.
+ROOT_LEAVE_OUT = "If the root holds no python product code, run init without --stack python."
 ROOT_REPLACE = (
-    "If the root holds no product code, replace --stack python with a --stack option for each "
-    "stack that has product code, or with --stack agnostic when none has."
+    "If the root holds no python product code, replace --stack python with a --stack option "
+    "for each stack that has product code, or with --stack agnostic when none has."
 )
 MEMBER_FIX = "Fix tools/x/pyproject.toml and commit the fix, then run init again. "
 ROOT_FIX = (
@@ -351,13 +342,15 @@ MEMBER_NO_NAME = (
 
 
 def leave_out(directory: str) -> str:
-    return f"If {directory} holds no product code, run init without --stack python={directory}."
+    return (
+        f"If {directory} holds no python product code, run init without --stack python={directory}."
+    )
 
 
 def replace_option(directory: str) -> str:
     return (
-        f"If {directory} holds no product code, replace --stack python={directory} with a "
-        "--stack option for each stack that has product code, or with --stack agnostic when "
+        f"If {directory} holds no python product code, replace --stack python={directory} with "
+        "a --stack option for each stack that has product code, or with --stack agnostic when "
         "none has."
     )
 
@@ -802,40 +795,61 @@ def test_an_existing_stack_of_another_kind_follows_the_way_out_the_error_names(
     commit_all: Callable[..., None],
     run_git: Callable[..., str],
     init_cli: Callable[..., tuple[int, str]],
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    give_agnostic_a_source_root(monkeypatch)
-    write_files(git_repo, {"app.py": "pass\n"})
+    write_files(git_repo, {"package.json": "{}", "tsconfig.json": "{}", "app.ts": "export {};\n"})
     commit_all(git_repo)
 
-    code, error = init_cli("--stack", "agnostic")
+    code, error = init_cli("--stack", "typescript")
     assert (code, error) == (
         2,
-        "rapid-ship: init wrote nothing: the agnostic stack in . has no source root: init looked "
-        "in src and found no tracked file. Move the product code into src/ and commit it, then "
-        "run init again. If the root holds no product code, replace --stack agnostic with a "
-        "--stack option for each stack that has product code, or with --stack agnostic when none "
-        "has.\n",
+        "rapid-ship: init wrote nothing: the typescript stack in . has no source root: init "
+        "looked in src and found no tracked file. Move the product code into src/ and commit it, "
+        "then run init again. If the root holds no typescript product code, replace --stack "
+        "typescript with a --stack option for each stack that has product code, or with --stack "
+        "agnostic when none has.\n",
     )
 
     (git_repo / "src").mkdir()
-    run_git(git_repo, "mv", "app.py", "src/app.py")
+    run_git(git_repo, "mv", "app.ts", "src/app.ts")
     commit_all(git_repo, "Move the product code into src/")
-    assert init_cli("--stack", "agnostic") == (0, "")
+    assert init_cli("--stack", "typescript") == (0, "")
 
     assert source_roots(git_repo) == ["src"]
     assert not [key for key in read_lock(git_repo).variables if key.startswith("source_root:")]
     assert classify(git_repo).strict_ok
 
 
+def test_a_shared_root_without_python_code_follows_the_way_out_the_python_error_names(
+    git_repo: Path,
+    commit_all: Callable[..., None],
+    run_git: Callable[..., str],
+    init_cli: Callable[..., tuple[int, str]],
+) -> None:
+    """A real shared root: pyproject.toml names a package that has no directory, while the root
+    holds TypeScript code in src/. Only the Python stack lacks code of its own kind."""
+    write_files(
+        git_repo,
+        {**ACME, "package.json": "{}", "tsconfig.json": "{}", "src/main.ts": "export {};\n"},
+    )
+    commit_all(git_repo)
+
+    code, error = init_cli("--stack", "python", "--stack", "typescript")
+    assert (code, error) == (2, f"rapid-ship: {root_error('acme', ROOT_LEAVE_OUT)}\n")
+
+    assert init_cli("--stack", "typescript") == (0, "")
+
+    assert source_roots(git_repo) == ["src"]
+    assert_source_roots_hold_tracked_files(git_repo, run_git)
+
+
 def test_the_error_of_a_stack_of_another_kind_in_a_directory_names_that_directory() -> None:
-    stack = ProjectStack("agnostic", "frontend")
+    stack = ProjectStack("typescript", "frontend")
 
     error = no_source_root(stack, [stack, ROOT], ["frontend/src"])
 
     assert str(error) == (
-        "init wrote nothing: the agnostic stack in frontend has no source root: init looked in "
+        "init wrote nothing: the typescript stack in frontend has no source root: init looked in "
         "frontend/src and found no tracked file. Move the product code into frontend/src/ and "
-        "commit it, then run init again. If frontend holds no product code, run init without "
-        "--stack agnostic=frontend."
+        "commit it, then run init again. If frontend holds no typescript product code, run init "
+        "without --stack typescript=frontend."
     )

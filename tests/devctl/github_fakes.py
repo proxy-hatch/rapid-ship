@@ -448,7 +448,7 @@ class RepoFiles:
         Each unchanged file is written with its real sha256. A missing file is not written. A stale
         entry records a sha256 that no file matches: its file is modified, or missing when absent.
         """
-        lines = [f'kit_version = "0.2.0"\nstack = "{self.stack}"\n']
+        lines = [f'kit_version = "0.2.0"\n[[stack]]\nname = "{self.stack}"\ndirectory = "."\n']
         written = [(path, self._write_unchanged(path)) for path in unchanged]
         entries = [(path, hashlib.sha256(content).hexdigest()) for path, content in written]
         entries += [(path, hashlib.sha256(b"missing").hexdigest()) for path in missing]

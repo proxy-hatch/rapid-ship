@@ -79,7 +79,10 @@ def test_suppressions_are_read_in_their_owners_forms(workspace: Workspace) -> No
     workspace.write("web/a.py", "x = 1  # noqa: E501\n")
     workspace.write("backend/pyproject.toml", '[tool.vulture]\n\n\nignore_names=["x"]\n')
     workspace.write(".rapid-ship/exceptions.toml", "")
-    workspace.write(".rapid-ship/kit.lock", 'kit_version="0.2.0"\nstack="python"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version="0.2.0"\n[[stack]]\nname="python"\ndirectory="backend"\n',
+    )
     workspace.stage()
     ctx = workspace.context(stacks=(BACKEND,))
     details = "\n".join(ExceptionsStep().run(ctx).details)
@@ -96,7 +99,10 @@ def test_file_size_counts_each_owners_source_files(workspace: Workspace) -> None
     for path in ("backend/src/app/a.py", "backend/src/app/notes.txt", "docs/src/x.txt"):
         workspace.write(path, "x\n" * 501)
     workspace.write(".rapid-ship/exceptions.toml", "")
-    workspace.write(".rapid-ship/kit.lock", 'kit_version="0.2.0"\nstack="python"\n')
+    workspace.write(
+        ".rapid-ship/kit.lock",
+        'kit_version="0.2.0"\n[[stack]]\nname="python"\ndirectory="backend"\n',
+    )
     workspace.stage()
     ctx = workspace.context(stacks=(BACKEND,), source_roots=("backend/src/app", "docs/src"))
     details = "\n".join(FileSizeStep().run(ctx).details)

@@ -109,7 +109,7 @@ def _stacks(root: Path, value: object) -> tuple[ProjectStack, ...]:
             result.append(parse_stack(f"{item['name']}={item['directory']}"))
         except KitError as error:
             raise KitError(
-                f"{LOCK_PATH}: [[stack]] #{number}: name must be python or agnostic "
+                f"{LOCK_PATH}: [[stack]] #{number}: name must be python or typescript or agnostic "
                 "and directory a path inside the repository"
             ) from error
     return checked_stacks(root, result)

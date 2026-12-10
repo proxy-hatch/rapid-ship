@@ -10,8 +10,8 @@ from typing import Literal
 
 from rapid_ship.files import UnsafePath, relative_parts, safe_path
 
-StackName = Literal["python", "agnostic"]
-STACKS: tuple[StackName, ...] = ("python", "agnostic")
+StackName = Literal["python", "typescript", "agnostic"]
+STACKS: tuple[StackName, ...] = ("python", "typescript", "agnostic")
 SKIPPED = frozenset(
     {"node_modules", "venv", "dist", "build", "vendor", "third_party", "__pycache__"}
 )
@@ -82,28 +82,45 @@ def _check_directory(root: Path, directory: str, option: str) -> None:
 def detect_stacks(root: Path) -> list[tuple[ProjectStack, tuple[str, ...]]]:
     from rapid_ship.kit.git import git
 
-    found: set[str] = set()
-    for raw in git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard").split(
-        b"\0"
-    ):
-        path = os.fsdecode(raw)
+    listed = {
+        os.fsdecode(raw)
+        for raw in git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard").split(
+            b"\0"
+        )
+    }
+    found: set[ProjectStack] = set()
+    for path in listed:
         parts = path.split("/")
-        if parts[-1] != "pyproject.toml" or any(p in SKIPPED or p.startswith(".") for p in parts):
+        if parts[-1] not in {"pyproject.toml", "package.json"} or any(
+            p in SKIPPED or p.startswith(".") for p in parts
+        ):
             continue
         try:
             marker = safe_path(root, path)
         except UnsafePath:
             continue
         if marker.is_file():
-            found.add(marker.parent.relative_to(root).as_posix())
-    return [(ProjectStack("python", d), (under(d, "pyproject.toml"),)) for d in sorted(found)]
+            directory = marker.parent.relative_to(root).as_posix()
+            for name in ("python", "typescript"):
+                if all(
+                    under(directory, m) in listed
+                    and (marker.parent / m).is_file()
+                    and not (marker.parent / m).is_symlink()
+                    for m in KITS[name].markers
+                ):
+                    found.add(ProjectStack(name, directory))
+    return [
+        (stack, tuple(under(stack.directory, m) for m in KITS[stack.name].markers))
+        for stack in sorted(found, key=lambda s: (s.directory, s.name))
+    ]
 
 
 def proposal(found: Sequence[tuple[ProjectStack, tuple[str, ...]]]) -> str:
     if not found:
         return (
             "init wrote nothing: it found no stack root, a directory with pyproject.toml "
-            "(python). Ask the owner for the stacks, then run init again with "
+            "(python) or with package.json and tsconfig.json (typescript). Ask the owner for "
+            "the stacks, then run init again with "
             "--stack NAME[=DIRECTORY] for each stack, or with --stack agnostic."
         )
     rows = [f"  {s.name} in {s.directory} ({', '.join(markers)})" for s, markers in found]
@@ -129,6 +146,7 @@ def describe(stacks: Sequence[ProjectStack]) -> str:
 
 @dataclass(frozen=True)
 class StackKit:
+    title: str
     markers: tuple[str, ...]
     new_project_marker: str | None
     source_root: str
@@ -142,6 +160,7 @@ class StackKit:
 
 KITS: dict[StackName, StackKit] = {
     "python": StackKit(
+        "Python",
         ("pyproject.toml",),
         "pyproject.toml",
         "src/{package}",
@@ -185,7 +204,36 @@ KITS: dict[StackName, StackKit] = {
             ".importlinter",
         ),
     ),
-    "agnostic": StackKit((), None, "", ("tests/unit/**",), (), (), False, (), ()),
+    "typescript": StackKit(
+        "TypeScript",
+        ("package.json", "tsconfig.json"),
+        "package.json",
+        "src",
+        (),
+        ("| The React app's code and its tests | [Source](src/AGENTS.md) |",),
+        (),
+        False,
+        (
+            "typescript-error-handling.md",
+            "typescript-configuration.md",
+            "typescript-input-validation.md",
+            "typescript-performance.md",
+        ),
+        (
+            "package.json",
+            ".npmrc",
+            "tsconfig*.json",
+            "eslint.config.*",
+            ".prettierrc*",
+            "prettier.config.*",
+            ".prettierignore",
+            "vite.config.*",
+            "vitest.config.*",
+            "knip.*",
+            ".knip.*",
+        ),
+    ),
+    "agnostic": StackKit("Agnostic", (), None, "", ("tests/unit/**",), (), (), False, (), ()),
 }
 DERIVED = frozenset(
     {
@@ -222,7 +270,7 @@ def navigation_row(directory: str, title: str) -> str:
 
 def stack_variables(stacks: Sequence[ProjectStack]) -> dict[str, str]:
     ordered = sorted(stacks, key=lambda s: s.name)
-    names = " and ".join(s.name.title() for s in ordered)
+    names = " and ".join(KITS[s.name].title for s in ordered)
     title = f"The {names} stack" + ("s" if len(ordered) > 1 else "")
     return {
         "directory": "" if ordered[0].directory == "." else ordered[0].directory + "/",

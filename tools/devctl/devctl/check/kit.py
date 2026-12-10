@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Literal
 
-from devctl.check.steps import CheckContext, StepResult, Tier, failed, passed
+from devctl.check.steps import CheckContext, StepResult, Tier, blocked, failed, passed
 from devctl.settings import STACK_NAMES
 
 LOCK_PATH = ".rapid-ship/kit.lock"
@@ -28,6 +28,10 @@ _KINDS = ("managed", "seeded")
 
 class KitLockError(Exception):
     """The Kit lock is missing or invalid."""
+
+
+class OlderLockError(KitLockError):
+    """The transitional string stack representation needs sync."""
 
 
 @dataclass(frozen=True)
@@ -104,7 +108,12 @@ def _parsed_lock(text: str) -> _Lock:
     if not isinstance(kit_version, str):
         raise _lock_error("kit_version must be a string")
     stacks = data.get("stack")
-    if not (isinstance(stacks, str) and stacks in STACK_NAMES) and not (
+    if isinstance(stacks, str):
+        raise OlderLockError(
+            f"{LOCK_PATH}: stack must be [[stack]] tables with name and directory; "
+            "rapid-ship sync --in-place rewrites an older lock"
+        )
+    if not (
         isinstance(stacks, list)
         and stacks
         and all(
@@ -253,6 +262,8 @@ class KitStep:
         root = context.repo.root
         try:
             lock = _lock(root)
+        except OlderLockError as error:
+            return blocked(self.name, str(error))
         except KitLockError as error:
             return failed(self.name, str(error))
         managed = _managed(lock.files, context.project.excluded)
