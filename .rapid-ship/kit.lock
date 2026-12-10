@@ -114,12 +114,12 @@ sha256 = "963bebe3e30997dc485aa650cba38f2c62be19c9685de06ba7687cc9aa52f548"
 [[file]]
 path = ".agents/skills/rs-setup/SKILL.md"
 kind = "managed"
-sha256 = "fc0ba483e1805043f609457c5486c807160bb1137765c601113c66d304cab127"
+sha256 = "ce0700c08169ef47dc8a347c4f230814e5c93026046eff6d693c364df6509b4e"
 
 [[file]]
 path = ".agents/skills/rs-setup/references/agent-identity.md"
 kind = "managed"
-sha256 = "28ce653f54f6590a05486a9a460e021df0391a3c10869493eafd742b383d92eb"
+sha256 = "262285ea766bae1e83173dfbcd7fc7f4610484b21a2ccef99ed24544423d571d"
 
 [[file]]
 path = ".agents/skills/rs-setup/references/known-failures.md"

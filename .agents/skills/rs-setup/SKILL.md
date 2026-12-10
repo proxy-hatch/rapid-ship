@@ -28,7 +28,7 @@ Before each `./devctl check`, stage the files Setup has written with `git add`; 
 
 Confirm `gitleaks version` is 8.30.1. For TypeScript confirm Node.js 24 and npm, with `engines.node = ">=24.15.0 <25"`; ask the owner to install missing tools. For a new project run `uv sync` in each Python stack and `npm install` in each TypeScript stack, then `./devctl check`.
 
-For an existing project, show overlaps in settings, hooks and workflows that init listed. Offer to fold them into `devctl_project`; duplicate checks are harmless, but checks that both write a file can race. Do not block on either. Keep existing tool settings unchanged in the Setup PR and record missing check tools as blocked. Exclude `tools/devctl` from project lint, type, test, dead-code and format scans, and `.agents` from format scans. `.agents` holds Kit-managed files that the project does not own. Ruff formats the Python fences in Markdown, so a project with its own Ruff style fails `format` on a Kit skill file. If workspace members cover `tools/devctl`, add `exclude = ["tools/devctl"]` under the root `[tool.uv.workspace]`.
+For an existing project, show overlaps in settings, hooks and workflows that init listed. Offer to fold them into `devctl_project`; duplicate checks are harmless, but checks that both write a file can race. Do not block on either. Keep existing tool settings unchanged in the Setup PR and record missing check tools as blocked. Exclude `tools/devctl` from project lint, type, test, dead-code and format scans, and `.agents` from format scans. `.agents/skills` holds Kit-managed files that the project does not own. Ruff formats the Python fences in Markdown, so a project with its own Ruff style fails `format` on a Kit skill file. If workspace members cover `tools/devctl`, add `exclude = ["tools/devctl"]` under the root `[tool.uv.workspace]`.
 
 For every suppression reported by `exceptions`, add its `rs-exception` marker and entry with reason `Existed at Setup on <date>` and removal condition `Remove when this code next changes`. Repeat the fast check until it passes.
 
@@ -87,7 +87,7 @@ If the Apps exist:
 3. Run `rapid-ship app --repository <owner>/<name>` using the versioned command above. It creates no App: it prints each App's install URL, or stops when this machine has no key for a recorded App. After a stop, the developer imports a key for each missing role with `rapid-ship app --import-key <worker|reviewer>`, giving the key on stdin. Then run the command again.
 4. Run `./devctl doctor`. The owner installs each App that it reports as not installed on the repository. Run doctor again.
 
-If the owner creates the Apps, run `rapid-ship app` using the versioned command above. An organisation admin creates them. The owner installs both Apps; record their IDs and slugs in `[github]`, then run doctor.
+If the owner creates the Apps, run `rapid-ship app` using the versioned command above. For an organisation's repository, an organisation admin creates them. The owner installs both Apps; record their IDs and slugs in `[github]`, then run doctor.
 
 If the owner opts out, explain the missing metrics, reviews and enforcement described in the reference.
 

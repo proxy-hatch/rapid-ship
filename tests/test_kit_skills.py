@@ -72,7 +72,7 @@ SETUP_SENTENCES = (
         "Exclude `tools/devctl` from project lint, type, test, dead-code and format scans, and "
         "`.agents` from format scans.",
     ),
-    (4, "`.agents` holds Kit-managed files that the project does not own."),
+    (4, "`.agents/skills` holds Kit-managed files that the project does not own."),
     (
         4,
         "Ruff formats the Python fences in Markdown, so a project with its own Ruff style fails"
@@ -124,7 +124,7 @@ SETUP_SENTENCES = (
     (8, "The owner installs each App that it reports as not installed on the repository."),
     (8, "Run doctor again."),
     (8, "If the owner creates the Apps, run `rapid-ship app` using the versioned command above."),
-    (8, "An organisation admin creates them."),
+    (8, "For an organisation's repository, an organisation admin creates them."),
     (8, "The owner installs both Apps; record their IDs and slugs in `[github]`, then run doctor."),
     (
         8,
@@ -150,6 +150,7 @@ SETUP_REPLACED = (
     (4, "Exclude `tools/devctl` from project lint, type, test and dead-code scans."),
     (4, "If workspace members cover it,"),
     (4, "Exclude `tools/devctl` and `.agents`"),
+    (4, "`.agents` holds Kit-managed"),
     (8, "recommend from its table and ask whether the owner opts in"),
     (8, "If yes,"),
     (8, "If no,"),
@@ -157,6 +158,7 @@ SETUP_REPLACED = (
     (8, "does not yet cover the repository"),
     (8, "and check that `[github] repository`"),
     (8, "install link"),
+    (8, "An organisation admin creates them."),
     (13, "`[tool.importlinter]`"),
     (13, "turns the check green"),
 )
@@ -179,17 +181,20 @@ def test_rs_setup_steps_carry_the_sentences_an_agent_follows() -> None:
 
 def test_rs_setup_asks_then_records_then_runs_rapid_ship_app_once() -> None:
     step = _setup_step(8)
-    asks, one, exists, creates, opts_out = (
+    explains, asks, one, exists, creates, opts_out = (
         step.index(marker)
         for marker in (
+            "Explain the trade-offs",
             "Ask which applies:",
             "If only one App exists,",
-            "If the Apps exist:",
-            "If the owner creates the Apps",
-            "If the owner opts out",
+            "\n\nIf the Apps exist:",
+            "\n\nIf the owner creates the Apps",
+            "\n\nIf the owner opts out",
         )
     )
-    assert asks < one < exists < creates < opts_out
+    assert explains < asks < one < exists < creates < opts_out
+    outside = step[:exists] + step[creates:]
+    assert outside.count("rapid-ship app") == 1, "only the creates paragraph names a bare run"
     branch = step[exists:creates]
     rest = branch
     for mention in (
@@ -200,17 +205,22 @@ def test_rs_setup_asks_then_records_then_runs_rapid_ship_app_once() -> None:
         assert rest.count(mention) == 1, f"the Apps branch lacks exactly one: {mention}"
         rest = rest.replace(mention, "")
     assert "rapid-ship app" not in rest, "the Apps branch names another run of rapid-ship app"
-    record, run, import_key, doctor, install = (
+    positions = [
         branch.index(marker)
         for marker in (
+            "1. Ask for each App's ID and slug.",
             "2. Record both Apps",
+            "Set `[github] repository`",
             "Run `rapid-ship app --repository",
+            "It creates no App:",
             "`rapid-ship app --import-key",
+            "Then run the command again.",
             "4. Run `./devctl doctor`.",
             "The owner installs each App",
+            "Run doctor again.",
         )
-    )
-    assert record < run < import_key < doctor < install
+    ]
+    assert positions == sorted(positions), "step 8 changed the order of the Apps branch"
 
 
 def test_rs_setup_names_the_admin_merge_only_as_the_owners_command_and_the_deny() -> None:
@@ -220,6 +230,6 @@ def test_rs_setup_names_the_admin_merge_only_as_the_owners_command_and_the_deny(
 def test_agent_identity_says_that_a_new_repository_reuses_the_owners_apps() -> None:
     text = (SETUP_SKILL / "references/agent-identity.md").read_text(encoding="utf-8")
     assert (
-        "A new repository of that owner reuses them: it records their IDs and slugs in "
+        "A new repository of that owner reuses them. It records their IDs and slugs in "
         "`[github]`, and an installation of each App must cover the repository."
     ) in text
