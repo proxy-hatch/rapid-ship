@@ -69,8 +69,8 @@ SETUP_SKILL = REPOSITORY / "rapid_ship/templates/common/.agents/skills/rs-setup"
 SETUP_SENTENCES = (
     (
         4,
-        "Exclude `tools/devctl` and `.agents` from project lint, type, test, dead-code and "
-        "format scans.",
+        "Exclude `tools/devctl` from project lint, type, test, dead-code and format scans, and "
+        "`.agents` from format scans.",
     ),
     (4, "`.agents` holds Kit-managed files that the project does not own."),
     (
@@ -93,6 +93,7 @@ SETUP_SENTENCES = (
         "Ask which applies: the owner's Worker and Reviewer Apps already exist, the owner "
         "creates them, or the owner opts out.",
     ),
+    (8, "If only one App exists, stop and ask the owner; recording one App breaks devctl."),
     (8, "If the Apps exist:"),
     (8, "1. Ask for each App's ID and slug."),
     (
@@ -100,29 +101,31 @@ SETUP_SENTENCES = (
         "The owner finds them in an earlier repository's `.rapid-ship/project.toml` under "
         "`[github]`, or on the App's settings page on GitHub.",
     ),
+    (8, "2. Record both Apps' IDs and slugs under `[github]`."),
+    (8, "Set `[github] repository` to this repository."),
     (
         8,
-        "2. Record both Apps' IDs and slugs under `[github]`, and check that `[github] "
-        "repository` names this repository.",
+        "If `[github] repository` names another repository, `rapid-ship app` ignores the "
+        "recorded Apps and may create a second App for a role.",
     ),
-    (8, "Otherwise `rapid-ship app` may create a second App for a role."),
     (8, "3. Run `rapid-ship app --repository <owner>/<name>` using the versioned command above."),
     (
         8,
-        "It creates no App: it prints each App's install link, or stops when this machine has "
-        "no key for a recorded App.",
+        "It creates no App: it prints each App's install URL, or stops when this machine has no"
+        " key for a recorded App.",
     ),
     (
         8,
-        "Where Apps exist, the developer imports their own key with `rapid-ship app --import-key`.",
+        "After a stop, the developer imports a key for each missing role with `rapid-ship app "
+        "--import-key <worker|reviewer>`, giving the key on stdin.",
     ),
-    (8, "4. The owner installs each App that does not yet cover the repository; then run doctor."),
-    (
-        8,
-        "If the owner creates the Apps, run `rapid-ship app` using the versioned command above;"
-        " an organisation admin creates the Apps. The owner installs both Apps; record their "
-        "IDs and slugs in `[github]`, then run doctor.",
-    ),
+    (8, "Then run the command again."),
+    (8, "4. Run `./devctl doctor`."),
+    (8, "The owner installs each App that it reports as not installed on the repository."),
+    (8, "Run doctor again."),
+    (8, "If the owner creates the Apps, run `rapid-ship app` using the versioned command above."),
+    (8, "An organisation admin creates them."),
+    (8, "The owner installs both Apps; record their IDs and slugs in `[github]`, then run doctor."),
     (
         8,
         "If the owner opts out, explain the missing metrics, reviews and enforcement described "
@@ -131,27 +134,31 @@ SETUP_SENTENCES = (
     (
         13,
         "For an existing project, the Setup PR's required `devctl check` can fail on steps that"
-        " stay blocked until step 14's PR.",
+        " stay blocked until step 14's PR adds their settings.",
     ),
-    (13, "`contracts` is one: the project has no `[tool.importlinter]` table."),
+    (13, "`contracts` is one: the project does not install import-linter."),
     (
         13,
         "If the failed check blocks the merge, the owner uses the ruleset's admin bypass from "
         "their own terminal: `gh pr merge <number> --squash --admin --match-head-commit <sha>`.",
     ),
     (13, "G3 denies `gh pr merge --admin` to an agent."),
-    (
-        13,
-        "After that merge, the default branch's CI stays red until step 14's PR turns the check"
-        " green.",
-    ),
+    (13, "After that merge, the default branch's CI stays red until a PR makes those steps pass."),
+    (13, "Step 14's PR does so only when the owner selects the settings that those steps need."),
 )
 SETUP_REPLACED = (
     (4, "Exclude `tools/devctl` from project lint, type, test and dead-code scans."),
     (4, "If workspace members cover it,"),
+    (4, "Exclude `tools/devctl` and `.agents`"),
     (8, "recommend from its table and ask whether the owner opts in"),
     (8, "If yes,"),
     (8, "If no,"),
+    (8, "Where Apps exist, the developer imports"),
+    (8, "does not yet cover the repository"),
+    (8, "and check that `[github] repository`"),
+    (8, "install link"),
+    (13, "`[tool.importlinter]`"),
+    (13, "turns the check green"),
 )
 
 
@@ -170,18 +177,49 @@ def test_rs_setup_steps_carry_the_sentences_an_agent_follows() -> None:
         assert sentence not in _setup_step(number), f"step {number} keeps: {sentence}"
 
 
-def test_rs_setup_records_the_existing_apps_before_it_runs_rapid_ship_app() -> None:
+def test_rs_setup_asks_then_records_then_runs_rapid_ship_app_once() -> None:
     step = _setup_step(8)
-    exists = step[step.index("If the Apps exist:") : step.index("If the owner creates the Apps")]
-    unrecorded = "`rapid-ship app` using the versioned command above"
-    assert unrecorded in step
-    assert unrecorded not in exists
-    assert exists.index("2. Record both Apps") < exists.index("3. Run `rapid-ship app --repository")
+    asks, one, exists, creates, opts_out = (
+        step.index(marker)
+        for marker in (
+            "Ask which applies:",
+            "If only one App exists,",
+            "If the Apps exist:",
+            "If the owner creates the Apps",
+            "If the owner opts out",
+        )
+    )
+    assert asks < one < exists < creates < opts_out
+    branch = step[exists:creates]
+    rest = branch
+    for mention in (
+        "`rapid-ship app` ignores the recorded Apps",
+        "`rapid-ship app --repository <owner>/<name>`",
+        "`rapid-ship app --import-key <worker|reviewer>`",
+    ):
+        assert rest.count(mention) == 1, f"the Apps branch lacks exactly one: {mention}"
+        rest = rest.replace(mention, "")
+    assert "rapid-ship app" not in rest, "the Apps branch names another run of rapid-ship app"
+    record, run, import_key, doctor, install = (
+        branch.index(marker)
+        for marker in (
+            "2. Record both Apps",
+            "Run `rapid-ship app --repository",
+            "`rapid-ship app --import-key",
+            "4. Run `./devctl doctor`.",
+            "The owner installs each App",
+        )
+    )
+    assert record < run < import_key < doctor < install
+
+
+def test_rs_setup_names_the_admin_merge_only_as_the_owners_command_and_the_deny() -> None:
+    assert _setup_step(13).count("--admin") == 2
 
 
 def test_agent_identity_says_that_a_new_repository_reuses_the_owners_apps() -> None:
     text = (SETUP_SKILL / "references/agent-identity.md").read_text(encoding="utf-8")
     assert (
         "A new repository of that owner reuses them: it records their IDs and slugs in "
-        "`[github]`, and an installation of each App must cover it."
+        "`[github]`, and an installation of each App must cover the repository."
     ) in text
