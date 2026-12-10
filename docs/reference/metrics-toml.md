@@ -258,4 +258,4 @@ Recorded with Kit 0.2.0 on 2026-12-10.
 - The recorded `/rs-preflight` review offered one settings change, a pull request to `metrics.toml` that sets `incident_issues = 0`. The agent that played the owner answered no, so no recorded run edits the file that way.
 - No recorded run has a leftover `gate.toml`.
 - The loader example ran offline in a scratch repository on 2026-12-10, not in the trial. The other messages come from the code, not from a run.
-- The deleted-seed example ran offline in a scratch Python repository, not in the trial, and no run restored the file.
+- The deleted-seed example ran offline in a scratch Python repository on 2026-12-10, not in the trial, and no run restored the file.

@@ -183,7 +183,7 @@ count = "rollbacks"
 
 Add a limit for each `id` under `[thresholds]`. An incident metric is a code metric that also records each incident's cause, a PR or a commit. [The `rs-preflight` reference](https://github.com/proxy-hatch/rapid-ship/blob/main/.agents/skills/rs-preflight/references/project-metrics.md) holds a full one.
 
-The trial's report has four project rows, and its `incidents` row comes from a code metric in `tools/devctl/devctl_project/__init__.py`. The record does not print the trial's own tables, so no recorded run pairs a table with its row:
+The trial's report has four project rows. The trial's plan prepared its `incidents` row as a code metric in `tools/devctl/devctl_project/__init__.py`. The record lists that file among those that Setup wrote and does not print its code. The record does not print the trial's own tables, so no recorded run pairs a table with its row:
 
 ```text
 metric           population  value                                                      suggested  status
