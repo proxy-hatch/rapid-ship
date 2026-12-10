@@ -14,7 +14,7 @@
 
 **Status:** built. This plan merged in #52, then 6.1a in #65, 6.1b-1 in #67, 6.1b-2 in #70, 6.2b-1 in #68, 6.2b-2 in #69, 6.2a in #71, and 6.3 with Unit 13's [live trial](../../trials/2026-12-10-typescript-and-stacks.md) of 2026-12-10. By the owner's decision of that day, an agent did the trial's Owner steps with the owner's GitHub sign-in, limited to the trial repositories. The fixed review base is `f107a89`; the earlier draft is `419f219`.
 
-**Owner steps:** confirm the six decisions below by their deadlines; run Unit 13 Step 2's live trial; push workflow edits in Unit 12a, which the Worker App cannot push. Approve each G5 ask for Protected edits, including `.rapid-ship/project.toml` in Units 1, 3b and 10, and guides in Units 3b, 5, 9 and 13. In a headless Session the owner makes those edits. No agent performs an Owner step.
+**Owner steps:** confirm the six decisions below by their deadlines; run Unit 13 Step 2's live trial; push workflow edits in Unit 12a, which the Worker App cannot push. Approve each G5 ask for Protected edits, including `.rapid-ship/project.toml` in Units 1, 3b and 10, and guides in Units 3b, 5, 9 and 13. In a headless Session the owner makes those edits. No agent performs an Owner step unless the owner decides so, as the Status line records for the live trial.
 
 ## Order and parallel work
 

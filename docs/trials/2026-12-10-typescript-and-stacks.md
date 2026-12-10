@@ -133,7 +133,7 @@ The script changes no authentication, permissions or rulesets.
 
 An agent ran every step on 2026-12-10, from 08:22 to 11:01 UTC, with the owner's GitHub
 sign-in. The owner decided that day that an agent may run the trial end to end, limited to
-the trial repositories. So the agent did each owner step: it ran each phase, wrote the
+the trial repositories. So the agent did each Owner step: it ran each phase, wrote the
 restart and acceptance records, and made the one edit of the trial PR's body. The owner
 approved the sandbox settings before the first headless run, and the five allow rules after
 it. Each result below comes from the script's numbered logs or from the headless Session's
@@ -264,7 +264,7 @@ The live trial leaves these Not covered:
 
 Local fixture tests are offline or simulated. Real seed-tool checks are separate
 network/runtime evidence from scratch projects rendered from the seed; they do
-not qualify the seed or replace the owner trial. In those projects Prettier,
+not qualify the seed or replace the live trial. In those projects Prettier,
 ESLint, `tsc`, knip, Vitest and the Vite build exit 0, and `tsc` passes because
 the seed holds the approved `@types/node` 24.19.2. On 2026-12-01, `npm install`
 wrote a lockfile whose one minimatch entry is 11.0.10, and `npm audit` found 0
