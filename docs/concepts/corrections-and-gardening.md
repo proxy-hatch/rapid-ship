@@ -44,30 +44,21 @@ A pass never merges and never pushes to the default branch. It changes a Protect
 ## Limits
 
 - The trial ran each pass once, in Claude Code only. The live Codex passes were not run.
-- The pass missed a stale `--quick` command in `README.md` and `AGENTS.md` ([G10](../trials/2026-12-10-metrics-and-gardening.md#g10-the-pass-did-not-find-the-stale---quick-command)). The Session asked before editing `AGENTS.md`, and an agent answered yes, but the edit replaced a template paragraph. Its closing summary said the edit "went through without a prompt", which the recorded ask contradicts. One miss is a result, not proof.
-- Not covered: the first pass, a status of `implemented`, `rejected` or `closed`, and a merged pass PR. The trial ran an earlier text of the skill than the Kit now holds ([limits of round 2](../trials/2026-12-10-metrics-and-gardening.md#limits-of-round-2)).
+- The pass missed a stale `--quick` command in `README.md` and `AGENTS.md` ([G10](../trials/2026-12-10-metrics-and-gardening.md#g10-the-pass-did-not-find-the-stale---quick-command)). The Session asked before editing `AGENTS.md`, and the agent that played the owner answered yes, but the edit replaced a template paragraph. Its closing summary said the edit "went through without a prompt", which the recorded ask contradicts. One miss is a result, not proof.
+- Not covered: the first pass, a status of `implemented`, `rejected` or `closed`, and a merged pass PR. The trial ran `rs-garden` as it stood before rapid-ship PR #95. That PR changed step 6, the PR-body statement of step 8, the Scheduling section and the shared audit and task shape ([limits](../trials/2026-12-10-metrics-and-gardening.md#limits-of-round-2)).
 
 ### An unattended pass needs allow rules
 
-[The one unattended pass](../guides/run-a-gardening-pass.md#6-run-the-pass-unattended), `claude -p` in Claude Code 2.1.341, could not start. With no allow rules, it was refused five read-only `Bash` commands at step 1, four of which step 1 prints. It exited 0 and opened no PR, branch, issue or comment ([G14](../trials/2026-12-10-metrics-and-gardening.md#g14-the-unattended-claude--p-pass-could-not-start-with-no-allow-rules)). A refused pass exits 0 and opens nothing, so the owner of a scheduler looks for the pass PR. Not covered: an unattended pass's deferral of a Protected fix.
+[The one unattended pass](../guides/run-a-gardening-pass.md#6-run-the-pass-unattended), `claude -p` in Claude Code 2.1.341, could not start. With no allow rules, it was refused five `Bash` commands at step 1, four of which step 1 prints. It exited 0 and opened no PR, branch, issue or comment ([G14](../trials/2026-12-10-metrics-and-gardening.md#g14-the-unattended-claude--p-pass-could-not-start-with-no-allow-rules)). A refused pass exits 0 and opens nothing, so a scheduler's owner looks for the pass PR. Not covered: an unattended pass's deferral of a Protected fix.
 
-The skill says that a pass no one watches cannot answer a prompt, so the Harness must allow in advance what the pass needs. The Kit's seeded Claude Code settings hold hooks and no allow rules. The metrics trial observed the refusals and did not test their cause. The [TypeScript trial](../trials/2026-12-10-typescript-and-stacks.md#findings) of the same day read in Claude Code's documentation that a sandboxed command goes through the permission flow. It did not test that cause. An allow rule for each command made its sandboxed headless Session pass.
+The skill says that a pass no one watches cannot answer a prompt, so the Harness must allow in advance what the pass needs. The Kit seeds no allow rules. The metrics trial observed the refusals and did not test their cause. The [TypeScript trial](../trials/2026-12-10-typescript-and-stacks.md#findings) read in Claude Code's documentation that a sandboxed command goes through the permission flow. It did not test that cause. An allow rule for each command made its sandboxed headless Session pass.
 
-An owner who wants an unattended pass adds allow rules for step 1's commands to an uncommitted settings file such as `.claude/settings.local.json`. The decision is the owner's, and Claude Code's documentation gives the rule syntax. Step 1 prints these read-only commands, where `$REPO` is `[github] repository` in `.rapid-ship/project.toml`:
-
-```text
-git status --short
-git rev-parse --is-shallow-repository
-git fetch origin
-./devctl doctor --settings
-gh pr list --repo "$REPO" --state open --limit 200 --json url,files \
-  --jq '.[] | select(any(.files[]; .path == "docs/corrections/last-pass.toml")) | .url'
-```
+An owner who wants an unattended pass decides to add allow rules for step 1's commands to an uncommitted settings file such as `.claude/settings.local.json`. Those rules take the pass past step 1 only, and no recorded unattended pass got further. [The guide](../guides/run-a-gardening-pass.md#6-run-the-pass-unattended) lists the commands.
 
 Recorded with Kit 0.2.0 on 2026-12-10.
 
 ## Next
 
-- [Corrections ledger](../reference/corrections-ledger.md) lists the entry format, the statuses and the Protected changes.
+- [Corrections ledger](../reference/corrections-ledger.md) lists the entry format, statuses and Protected changes.
 - [Metrics](metrics.md) explains the `corrections` row.
 - The guide [Run a gardening pass](../guides/run-a-gardening-pass.md) shows how to run a pass and review its PR.
