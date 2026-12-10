@@ -187,9 +187,9 @@ transcript. The two trial repositories are private, and this record names neithe
      also ran `git status --short`, which Claude Code allowed without a rule as a read-only
      command; it printed nothing. The Bash tool prints no exit code for a call that
      succeeds, so each exit code is inferred as 0.
-     The three commands that match no exclusion ran in the sandbox. The exclusions run
-     `./devctl doctor --settings` and `gh auth status` outside it, but the transcript does
-     not show where they ran.
+     Of the five, the three commands that match no exclusion ran in the sandbox. The
+     exclusions run `./devctl doctor --settings` and `gh auth status` outside it, but the
+     transcript does not show where they ran.
 6. The agent read the transcript and wrote the acceptance record at 10:50 UTC. The sandbox
    settings and the allow rules stay in the trial clone's `.claude/settings.local.json`,
    which the owner's global git ignore file excludes. So step 6 committed nothing, and
