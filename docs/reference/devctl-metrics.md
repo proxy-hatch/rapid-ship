@@ -126,19 +126,25 @@ An unknown status never changes the exit code.
 
 ## Errors
 
-devctl prints `devctl metrics: <message>` to stderr and exits 2. A settings error lists one problem on each line. `<path>` is a GitHub API path.
+devctl prints `devctl metrics: <message>` to stderr and exits 2. A settings error lists one problem on each line. `<path>` is a GitHub API path. [The `metrics.toml` reference](metrics-toml.md#errors) lists the loader's messages. A `.rapid-ship/project.toml` that devctl cannot read ends the command the same way. The `devctl_project.metrics()` message says that the project's `metrics()` raised, returned no list or returned an invalid `Metric`. The other messages:
 
-- `[github] repository is not set in .rapid-ship/project.toml; set it to "owner/name"`
-- `--post runs only in GitHub Actions with GH_TOKEN set; run ./devctl metrics without it to read the report`
-- `origin/<branch> is missing: run git fetch origin`
-- `.rapid-ship/metrics.toml: missing; run rapid-ship sync to add it with the defaults`
-- `metrics.toml: ...`, `metrics.toml [thresholds] ...` and `metrics.toml [[metric]] #<n>: ...`, which [the `metrics.toml` reference](metrics-toml.md#errors) lists.
-- `devctl_project.metrics(): <problem>`, when the project's `metrics()` raised, returned no list or returned an invalid `Metric`.
-- `cannot run git: <error>` or `git <command>: <git's message>`
-- `GitHub refused <path> (HTTP <status>): <message>`, with `; check gh auth status` after a 401.
-- `GitHub read <path>: gh could not start; install gh and run gh auth login`
-- `GitHub read <path> timed out; check connectivity and rerun`
-- `GitHub read <path>: <message>; narrow that item's projection`, or `...; inspect the response`.
+```text
+[github] repository is not set in .rapid-ship/project.toml; set it to "owner/name"
+--post runs only in GitHub Actions with GH_TOKEN set; run ./devctl metrics without it to read the report
+origin/<branch> is missing: run git fetch origin
+.rapid-ship/metrics.toml: missing; run rapid-ship sync to add it with the defaults
+devctl_project.metrics(): <problem>
+cannot run git: <error>
+git <command>: <git's message>
+cannot read the files that git log --raw lists for <range>: <the first 200 characters of the record, as Python quotes a string>
+GitHub refused <path> (HTTP <status>): <message>
+GitHub refused <path> (HTTP 401): <message>; check gh auth status
+GitHub read <path>: gh could not start; install gh and run gh auth login
+GitHub read <path> timed out; check connectivity and rerun
+GitHub read <path>: <message>; narrow that item's projection
+GitHub read <path>: <message>; inspect the response
+GitHub returned invalid JSON for <path>; inspect the response
+```
 
 ## Unknown reasons
 
@@ -153,8 +159,9 @@ A wholly unknown metric has a `reason`. An unknown part has an item `detail`.
 - A partial clone makes `corrections` unknown, and also a `reverts` item that needs file contents. Those messages end `clone again without --filter and rerun`.
 - `red_merges` items: `push run <conclusion>`, `push run pending` or `no push run`. When GitHub answers 404, every item reads `no devctl-check.yml workflow`.
 - `closed_unmerged` items: `its last closed event names no actor, or it has no closed event`.
+- `corrections` items: [the ledger's format problems](corrections-ledger.md#what-the-corrections-metric-counts), or `git show: <git's message>` when git cannot read the file.
 - A deployment `rollbacks` item: `commit <sha7> is not in the local history: run git fetch origin`.
-- A `metrics.toml` source that GitHub refuses: the error message.
+- A `metrics.toml` source that GitHub refuses: the error message. A `created_at` that is missing, or not a time with a zone, reads `GitHub returned a created_at that is not a time; inspect the response`.
 - A code metric: `measure ran longer than 60 seconds`, `<ErrorType>: <first line>`, or `measure returned <problem>`.
 
 ## API and history limits
@@ -174,12 +181,34 @@ A wholly unknown metric has a `reason`. An unknown part has an item `detail`.
 3. When a status changed, it comments `Suggested threshold status changed:` and lists each as `- <id>: <previous or none> -> <status> (<value>, at most <limit>)`. A new issue lists only `breached` and `unknown`.
 4. It prints the issue's URL, then a line for each changed status, and exits 0.
 
-devctl never retries a write. These messages exit 2:
+devctl never retries a write. Each of these messages exits 2. `<line>` is the first line of gh's standard error, or `gh api exited <code>`:
 
-- `cannot look up the metrics issue: <reason>; nothing was posted`
-- `cannot append the report to the job summary <path>: <error>; nothing was posted`
-- `GitHub refused <METHOD> <path>: <line>; check that the workflow grants issues: write, then rerun it`
-- `<cause> for <METHOD> <path>, so the write may have been applied: check the issue before you rerun the workflow`
+```text
+cannot look up the metrics issue: GitHub API allowance used up; it resets at <HH:MM> UTC; nothing was posted
+cannot look up the metrics issue: GitHub API allowance used up; its reset time could not be read; nothing was posted
+cannot look up the metrics issue: GitHub returned invalid JSON for issues/<n>; nothing was posted
+cannot look up the metrics issue: <a GitHub read message of the Errors list>; nothing was posted
+cannot append the report to the job summary <path>: <error>; nothing was posted
+gh could not start for <METHOD> <path>; install gh
+gh api timed out for <METHOD> <path>, so the write may have been applied: check the issue before you rerun the workflow
+gh api printed too much for <METHOD> <path>, so the write may have been applied: check the issue before you rerun the workflow
+gh api printed no JSON for <METHOD> <path>, so the write may have been applied: check the issue before you rerun the workflow
+GitHub's answer names no issue number and URL, so the write may have been applied: check the issue before you rerun the workflow
+GitHub refused <METHOD> <path>: <line that says rate limit or HTTP 429>; the API allowance is used up, and the job summary holds this run's report: rerun the workflow after the allowance resets
+<line that says HTTP 5xx> for <METHOD> <path>, so the write may have been applied: check the issue before you rerun the workflow
+GitHub refused <METHOD> <path>: <line that says HTTP 422>; GitHub may have found the body too large, and the job summary holds this run's report
+GitHub refused <METHOD> <path>: <any other line>; check that the workflow grants issues: write, then rerun it
+GitHub refused <METHOD> <path>: <line that says rate limit or HTTP 429>; the API allowance is used up<comment tail>
+GitHub refused <METHOD> <path>: <line that says HTTP 422>; GitHub may have found the body too large<comment tail>
+```
+
+When the refused write is the status-change comment, `<path>` ends with `/comments`. The allowance and body-size messages then end with `<comment tail>` in place of their own endings:
+
+```text
+. The issue already holds this run's report, but its status-change comment was not posted, and a rerun does not post it again. The job summary holds this run's report too
+```
+
+devctl writes the issue's body before the comment, so when the comment write is refused the body already holds the new statuses. A rerun reads them as the previous statuses and does not post the comment that the refused write left out.
 
 ## Example
 
