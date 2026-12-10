@@ -10,6 +10,8 @@ The controller-era runtime trials and their frozen bundles are at the tag `archi
 
 [2026-11-06-flight-mode.md](2026-11-06-flight-mode.md) records the dog-fooding Flight settings inventory, local validation and remaining live evidence.
 
+[2026-12-10-metrics-and-gardening.md](2026-12-10-metrics-and-gardening.md) records Spec 3's live trial, which an agent played as the owner: `devctl metrics` over prepared cases, the metrics Action, `rs-garden` and `rs-preflight` in Claude Code, and the unattended `claude -p` pass. The Codex passes were not run.
+
 Record the tested versions, conditions, commands, results, and limits for each trial.
 Identify deterministic simulations, live provider calls, and later reruns separately.
 Preserve the relationship between each report, its saved artifacts, and the revision actually tested.
