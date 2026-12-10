@@ -13,7 +13,7 @@ Read a `./devctl metrics` report, set Suggested thresholds, count your project's
 
 A Python stack made by `rapid-ship init`, in a terminal on macOS with `gh` signed in. No Harness is involved. The trial had these limits:
 
-- One account, one public repository, one run and an agent that played the owner. Its window held 20 of the 30 PRs allowed, so it was never full ([limits](../concepts/metrics.md#limits)).
+- One account, one public repository, one run and an agent that played the owner. Its window held 20 of 30 PRs and never filled ([limits](../concepts/metrics.md#limits)).
 - Every recorded run of the Action was a manual dispatch, so no scheduled run was observed ([not covered](../reference/devctl-metrics.md#not-covered)).
 - It wrote its project-defined metrics in its Setup pull request and made its deployments and incident issues with `gh` ([not covered](../reference/metrics-toml.md#not-covered)).
 - Not covered: a stack other than Python, a second account, a window that filled and merge methods other than squash ([not covered](../reference/devctl-metrics.md#not-covered)).
@@ -59,7 +59,7 @@ Corrections are agent-reported: agents write the ledger entries they count.
 3 Suggested threshold breached and 0 unknown. rapid-ship takes no action.
 ```
 
-The command exited 1 because a threshold is breached ([the trial's reports](../trials/2026-12-10-metrics-and-gardening.md#exercise-the-reports)). Exit 0 means no breach, and exit 2 means that devctl could not build the report ([exit codes](../reference/devctl-metrics.md#exit-codes)).
+The command exited 1 because a threshold is breached ([the trial's reports](../trials/2026-12-10-metrics-and-gardening.md#exercise-the-reports)). Exit 0 means no breach, and exit 2 means no report ([exit codes](../reference/devctl-metrics.md#exit-codes)).
 
 Before the first agent PR merged, the same command exited 0 and every row was unknown:
 
@@ -84,7 +84,7 @@ Corrections are agent-reported: agents write the ledger entries they count.
 
 ### 2. Read the table
 
-Start with the context line. `20 of 30` means that the window allows 30 PRs and the repository had 20. A window with few PRs makes every number noisy.
+Start with the context line. `20 of 30` means that the window allows 30 PRs and the repository had 20.
 
 Then read each row. `population` says what it counts, `value` is the count, and `suggested` is your limit, or `-` when you set none. [What each metric counts](../reference/devctl-metrics.md#what-each-metric-counts) is in the reference.
 
@@ -153,7 +153,7 @@ A Suggested threshold is an upper limit that you record for a metric. The seed s
 closed_unmerged = 1
 ```
 
-Delete a line to report a metric without a limit. The file is in the Protected set, so the owner merges the PR that changes it. `./devctl metrics` reads your work tree's copy, and the scheduled Action reads the default branch's copy.
+Delete a line to report a metric without a limit. The file is in the Protected set, so the owner merges the PR that changes it.
 
 With the limit at 1, one counted PR reads `ok` and two read `breached`, as these lines of steps 1 and 3 show:
 
@@ -230,7 +230,9 @@ Suggested threshold status changed:
 closed_unmerged: ok -> breached (2 (#14, #12), at most 1)
 ```
 
-Closing the issue stops nothing: the next run opens a new one. An agent's note lists the first run's token permissions: Actions read, Contents read, Deployments read, Issues write, Metadata read, PullRequests read.
+devctl writes a blank line after the heading and a `-` before each change, so each comment is a Markdown list. The record prints neither, and how GitHub showed the issue is not covered ([not covered](../reference/devctl-metrics.md#not-covered)).
+
+Closing the issue stops nothing: devctl looks only at open issues, so the next run opens a new one. The trial left the issue open, so this comes from the code. An agent's note lists the first run's token permissions: Actions read, Contents read, Deployments read, Issues write, Metadata read, PullRequests read.
 
 ## What you have now
 
@@ -247,7 +249,7 @@ Closing the issue stops nothing: the next run opens a new one. An agent's note l
 | `closed_unmerged = 1` | A limit that fits your history |
 | The `incident` label and `production` | Your label and environment |
 
-Start with the seed's limits, and change one when your history shows that it does not fit. Run `./devctl metrics --window 60` to widen one report. A shallow or partial clone leaves some PRs unknown, and a spent GitHub rate limit stops reading ([limits](../reference/devctl-metrics.md#api-and-history-limits)).
+Start with the seed's limits, and change one when your history shows that it does not fit. Run `./devctl metrics --window 60` to widen one report ([limits](../reference/devctl-metrics.md#api-and-history-limits)).
 
 ## Recorded with
 
