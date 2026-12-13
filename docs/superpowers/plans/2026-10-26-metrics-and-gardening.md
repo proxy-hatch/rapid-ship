@@ -50,7 +50,7 @@ PR 3.5 is built as two PRs, split at the task boundary: 3.5a is Task 7 and 3.5b 
 
 3.8 consumes 3.5's Corrections JSON, 3.6's incident API and 3.7a's optional Action. It also consumes plan 7's skill tests, `rs-setup`, and `rs-health`'s `references/audit.md` and `references/proposed-task.md`. None of those dependencies may be replaced with placeholders.
 
-**GA.** Plan 7's PR 7.4, the documentation release, is GA. It lands after 3.9, plan 7's Owner steps and plan 6. It checks and links Spec 3's pages, then the owner tags the release.
+**GA.** Plan 7's PR 7.4, the documentation release, is GA. It lands after 3.9, plan 7's Owner steps and plan 6. It checks and links Spec 3's pages, then the Worker App tags `v1.0.0` on its merge commit.
 
 **Landing on `main`.** Branch every implementation PR from merged `main` after its prerequisites land. Do not base one on a sibling's planning commit or compare its work tree against a sibling's tip. Each PR gets a review of its exact head and its own squash merge; the owner merges Protected PRs. Update a branch with a normal `git merge origin/main`; do not use `-s ours`. For a lock conflict, take `origin/main`'s lock and run `uv run rapid-ship sync --in-place`; never edit it by hand. Commit the regenerated lock with its files. Record verification against `origin/main` and the exact checked head before pushing through `./devctl as worker push` (except the workflow owner step).
 

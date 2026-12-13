@@ -1,6 +1,6 @@
 # rapid-ship artwork
 
-The README uses the supplied [ship banner](../asset/public/banner.jpeg) and [logo](../asset/public/logo.jpeg), both on an ivory background. The prompts below preserve the visual direction for replacements. Generate the logo first, then use it as the banner reference; prefer PNG exports for crisp edges.
+The README uses the supplied logo, `asset/public/logo.jpeg`, on an ivory background. The prompts below preserve the visual direction for replacements. Generate the logo first, then use it as the banner reference; prefer PNG exports for crisp edges.
 
 ## Logo prompt
 
@@ -8,4 +8,4 @@ Create a distinctive logo for “rapid-ship”, an open-source framework for rel
 
 ## Banner prompt
 
-Using the attached rapid-ship boat logo as the exact visual identity, create a polished GitHub README banner, 2400×800 pixels, 3:1. Warm ivory #F7F5EF background with deep navy #102A43, teal #19A7A0 and a restrained coral #FF785A accent. Place the boat on the right, moving forward through two or three clean, gently curved wake lines. Small orderly modules in the wake suggest coordinated work joining a single dependable delivery; keep the composition calm and uncluttered. On the left, typeset the exact lowercase wordmark “rapid-ship” once, large and crisp, in a confident contemporary sans serif. Beneath it, put the exact tagline “Ship more. Supervise less.” once. Use ample whitespace and safe margins; all text must remain readable when the banner is displayed at 800px wide. Flat vector-like editorial illustration, strong hierarchy, no gradients, mockup frames, extra text, duplicated wordmarks, dashboard UI, robot mascots, rockets or stock nautical clip art. Export one finished PNG banner. Match the reference boat's proportions and colors.
+Using the attached rapid-ship boat logo as the exact visual identity, create a polished GitHub README banner, 2400×800 pixels, 3:1. Warm ivory #F7F5EF background with deep navy #102A43, teal #19A7A0 and a restrained coral #FF785A accent. Place the boat on the right, moving forward through two or three clean, gently curved wake lines. Small orderly modules in the wake suggest coordinated work joining a single dependable delivery; keep the composition calm and uncluttered. On the left, typeset the exact lowercase wordmark “rapid-ship” once, large and crisp, in a confident contemporary sans serif. Use ample whitespace and safe margins; all text must remain readable when the banner is displayed at 800px wide. Flat vector-like editorial illustration, strong hierarchy, no gradients, mockup frames, extra text, duplicated wordmarks, dashboard UI, robot mascots, rockets or stock nautical clip art. Export one finished PNG banner. Match the reference boat's proportions and colors.

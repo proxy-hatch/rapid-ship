@@ -35,9 +35,10 @@ def test_each_skill_the_rapid_ship_cli_names_ships_in_the_kit() -> None:
 
 
 def test_every_kit_skill_mention_resolves() -> None:
-    skills_dir = REPOSITORY / "rapid_ship/templates/common/.agents/skills"
+    templates = REPOSITORY / "rapid_ship/templates"
+    skills_dir = templates / "common/.agents/skills"
     names = {path.parent.name for path in skills_dir.glob("*/SKILL.md")} | {"rs-exception"}
-    for path in skills_dir.glob("**/*.md"):
+    for path in [*skills_dir.glob("**/*.md"), *templates.glob("*/AGENTS.md")]:
         for name in re.findall(r"\brs-[a-z0-9-]+", path.read_text(encoding="utf-8")):
             assert name in names, f"{path}: {name} is not a Kit skill"
 
