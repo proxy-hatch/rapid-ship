@@ -45,7 +45,7 @@ A pass never merges and never pushes to the default branch. It changes a Protect
 
 - The trial ran each pass once, in Claude Code only. The live Codex passes were not run.
 - The pass missed a stale `--quick` command in `README.md` and `AGENTS.md` ([G10](../trials/2026-12-10-metrics-and-gardening.md#g10-the-pass-did-not-find-the-stale---quick-command)). The Session asked before editing `AGENTS.md`, and the agent that played the owner answered yes, but the edit replaced a template paragraph. Its closing summary said the edit "went through without a prompt", which the recorded ask contradicts. One miss is a result, not proof.
-- Not covered: the first pass, a status of `implemented`, `rejected` or `closed`, and a merged pass PR. The trial ran `rs-garden` as it stood before rapid-ship PR #95. That PR changed step 6, the PR-body statement of step 8, the Scheduling section and the shared audit and task shape ([limits](../trials/2026-12-10-metrics-and-gardening.md#limits-of-round-2)).
+- Not covered: the first pass, a status of `implemented`, `rejected` or `closed`, and a merged pass PR. The trial ran `rs-garden` as it stood before a later change. That change altered step 6, the PR-body statement of step 8, the Scheduling section and the shared audit and task shape ([limits](../trials/2026-12-10-metrics-and-gardening.md#limits-of-round-2)).
 
 ### An unattended pass needs allow rules
 

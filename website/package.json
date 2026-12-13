@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "start": "docusaurus start",
-    "build": "docusaurus build",
+    "test": "node --test page-rules.test.js docusaurus.config.test.js",
+    "build": "npm test && docusaurus build",
     "serve": "docusaurus serve"
   },
   "dependencies": {

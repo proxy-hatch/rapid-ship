@@ -14,7 +14,7 @@ Start `rs-garden` in your coding agent, review the PR and proposals that it open
 Claude Code, in an interactive Session and in one unattended `claude -p` Session. The live Codex passes were not run, and `rs-garden` never ran live under Codex or agy. Limits of the trial:
 
 - One scratch repository, one account and an agent that played the owner. Each pass ran once, and the record does not name the interactive pass's model ([limits](../trials/2026-12-10-metrics-and-gardening.md#limits-of-round-2)).
-- The trial ran `rs-garden` as it stood before rapid-ship PR #95. That PR changed step 6, the PR-body statement of step 8, the Scheduling section and the audit and task shape that `rs-garden` shares with `rs-health`. No Session ran that text.
+- The trial ran `rs-garden` as it stood before a later change. That change altered step 6, the PR-body statement of step 8, the Scheduling section and the audit and task shape that `rs-garden` shares with `rs-health`. No Session ran that text.
 - Not covered: a first pass, a merged pass PR, and entries set to `implemented`, `rejected` or `closed` ([limits](../concepts/corrections-and-gardening.md#limits)).
 
 ## Before you start
