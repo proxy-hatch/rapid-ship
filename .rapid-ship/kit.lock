@@ -1,5 +1,5 @@
 # Written by rapid-ship. To own or drop a Kit file, list it under [kit] exclude in project.toml.
-kit_version = "0.2.0"
+kit_version = "1.0.0"
 
 [[stack]]
 name = "python"
@@ -354,7 +354,7 @@ sha256 = "ae7de5051fe720987a3edea876f0bd6e66e6c577d5bdd47b6bf55e6ef74cc2ce"
 [[file]]
 path = "tools/devctl/devctl/__init__.py"
 kind = "managed"
-sha256 = "1d92b98236b910d30f536179149df2bfa8fd5170beedbdeb5f1915216223d1a7"
+sha256 = "2d55c6dd170795fb96417aeac944cf3d96c5d592286ce5507b8a33d5b0155be1"
 
 [[file]]
 path = "tools/devctl/devctl/check/__init__.py"
@@ -704,9 +704,9 @@ template_sha256 = "340f2ee69f0be4dbf63a7fd0f32f59951d06da06e9bc7082005b9711dd046
 [[file]]
 path = "tools/devctl/pyproject.toml"
 kind = "managed"
-sha256 = "57568f297a0df5618780f42e1883e7b22dba2b6f514144d37602c93a0065616d"
+sha256 = "bbe5f1748271efe2a04d09efbc11c77781cbf254a3fb103020812e132bcf7d56"
 
 [[file]]
 path = "tools/devctl/uv.lock"
 kind = "managed"
-sha256 = "3d47129685619660e44ec15d5964e2ee14d57d26b209e4d7f41fd69910193ca4"
+sha256 = "caca43213f5df62b74b48480124d6dd08bf8795323a34aa1219af5a93c0faa6c"

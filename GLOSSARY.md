@@ -1,4 +1,4 @@
-# rapid-ship
+# Glossary
 
 rapid-ship does for a team of coding agents what a senior engineer does for a team of people: it sets up and audits the standards a project builds into, keeps each change small, and sets and holds the code-quality bar. The owner starts and manages their own Sessions, and the Harness the owner works in runs the agents ([ADR 0004](docs/adr/0004-team-management-boundary.md)). These terms are the agreed language of the October 2026 re-scope; existing code may use older meanings until it is rewritten.
 
@@ -37,7 +37,7 @@ The kinds of change that need the owner's approval in every Mode. The merge guar
 What rapid-ship installs into a repository at Setup: a devctl, an AGENTS.md tree, skills, guardrails and a starter Pattern set for each stack.
 
 **Stack**:
-A language toolchain the Kit supports, such as Python or TypeScript, with its own check steps, settings and starter Patterns. A repository can hold several stacks, each in its own directory.
+A language toolchain the Kit supports, such as Python or TypeScript, with its own check steps, settings and starter Patterns. A repository can hold several stacks, each with one directory.
 
 **devctl**:
 A repository's own developer CLI, used by people, agents and CI to run and verify that repository. It never starts an agent to do work. Only `devctl doctor --skills` starts a short headless Session, to check which skills a Harness loads.

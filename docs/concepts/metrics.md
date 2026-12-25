@@ -43,7 +43,7 @@ Recorded with Kit 0.2.0 on 2026-12-10.
 
 Four things changed:
 
-- **Population and window.** Without Agent identity, GitHub cannot tell an agent's PR from a person's, so the rows that counted `agent PRs` now count `all PRs`. Two merged PRs that the Worker App did not author join the window, which now reaches back to #2.
+- **Population and window.** Without Agent identity, GitHub cannot tell an agent's PR from a person's, so rows that counted `agent PRs` now count `all PRs`. Two merged PRs that the Worker App did not author join the window, which now reaches back to #2.
 - **An unknown value.** `revisions` was 0.1 per PR. Without Agent identity devctl cannot select the agents' PRs, so it does not guess: the row reads `needs Agent identity`.
 - **A different count.** With Agent identity, `closed_unmerged` skips #13, which the Worker App closed, and counts #12, which an agent closed with the owner's sign-in. Without it, both count, so the status changes from `ok` to `breached`.
 - **The totals.** Breached thresholds rise from 3 to 4. The row that needs Agent identity counts as neither breached nor unknown.
